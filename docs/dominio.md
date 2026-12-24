@@ -74,7 +74,7 @@ Todos son opcionales y editables. La app muestra la fecha de cada dato y funcion
 
 - BCRA: `https://api.bcra.gob.ar/estadisticas/v4.0/monetarias`. Sin clave.
 - ArgentinaDatos: `https://api.argentinadatos.com`. Sin clave. Es de un tercero, sin garantía de servicio.
-- Las dos respondieron con `Access-Control-Allow-Origin: *` el 2026-12-24. Falta probarlas desde un navegador con la política de seguridad del sitio publicado.
+- Las dos respondieron con `Access-Control-Allow-Origin: *` el 2026-12-24, y un `fetch` desde Chrome con la política de seguridad de `public/_headers` dio 200 en las dos.
 
 ## Reglas argentinas que afectan el modelo
 

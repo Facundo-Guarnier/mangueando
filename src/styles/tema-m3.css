@@ -1,0 +1,168 @@
+/*
+ * GENERADO por la skill material-you (scripts/generar-tema.mjs) — ⊥ editar a mano.
+ * Semilla #0E9F9A, esquema TonalSpot, contraste estándar. Para cambiarlo: tema-m3.json y regenerar.
+ * --md-<rol> = canales HSL (hsl(var(--md-x) / .5)) · --md-sys-color-<rol> = color listo.
+ */
+:root {
+  --md-primary: 177.7 100% 20.8%;
+  --md-on-primary: 0 0% 100%;
+  --md-primary-container: 176.5 75.2% 77.8%;
+  --md-on-primary-container: 177.8 100% 15.7%;
+  --md-secondary: 175.2 14.5% 33.9%;
+  --md-on-secondary: 0 0% 100%;
+  --md-secondary-container: 173.6 37.8% 85.5%;
+  --md-on-secondary-container: 177.6 20% 24.5%;
+  --md-tertiary: 212.4 25.5% 38.4%;
+  --md-on-tertiary: 0 0% 100%;
+  --md-tertiary-container: 215.2 100% 91%;
+  --md-on-tertiary-container: 211.8 33.3% 28.8%;
+  --md-error: 0 75.5% 41.6%;
+  --md-on-error: 0 0% 100%;
+  --md-error-container: 5.9 100% 92%;
+  --md-on-error-container: 355.9 100% 28.8%;
+  --md-surface: 162.9 46.7% 97.1%;
+  --md-surface-dim: 170 7.7% 84.7%;
+  --md-surface-bright: 162.9 46.7% 97.1%;
+  --md-surface-container-lowest: 0 0% 100%;
+  --md-surface-container-low: 160 23.1% 94.9%;
+  --md-surface-container: 170 15.8% 92.5%;
+  --md-surface-container-high: 170 12% 90.2%;
+  --md-surface-container-highest: 162.9 11.5% 88%;
+  --md-on-surface: 171.4 13.7% 10%;
+  --md-surface-variant: 169.1 17.5% 87.6%;
+  --md-on-surface-variant: 174 7.4% 26.7%;
+  --md-outline: 174 4.3% 45.5%;
+  --md-outline-variant: 169.1 9.2% 76.7%;
+  --md-inverse-surface: 171.4 7.5% 18.2%;
+  --md-inverse-on-surface: 170 18.7% 93.7%;
+  --md-inverse-primary: 176.5 50.3% 66.9%;
+  --md-scrim: 0 0% 0%;
+  --md-shadow: 0 0% 0%;
+  --md-info: 202.5 100% 30.8%;
+  --md-on-info: 0 0% 100%;
+  --md-info-container: 212.5 100% 90.6%;
+  --md-on-info-container: 206.5 100% 10.2%;
+  --md-exito: 161.7 100% 21.2%;
+  --md-on-exito: 0 0% 100%;
+  --md-exito-container: 157.2 98.9% 65.5%;
+  --md-on-exito-container: 156.4 100% 6.5%;
+  --md-advertencia: 43.8 100% 23.9%;
+  --md-on-advertencia: 0 0% 100%;
+  --md-advertencia-container: 38.5 100% 82%;
+  --md-on-advertencia-container: 39.5 100% 7.5%;
+  --md-neutro: 210 4.2% 37.3%;
+  --md-on-neutro: 0 0% 100%;
+  --md-neutro-container: 210 14.3% 89%;
+  --md-on-neutro-container: 205.7 12.7% 10.8%;
+}
+
+.dark {
+  --md-primary: 176.5 50.3% 66.9%;
+  --md-on-primary: 177.8 100% 10.8%;
+  --md-primary-container: 177.8 100% 15.7%;
+  --md-on-primary-container: 176.5 75.2% 77.8%;
+  --md-secondary: 173.6 21.5% 74.5%;
+  --md-on-secondary: 175.4 32.5% 15.7%;
+  --md-secondary-container: 177.6 20% 24.5%;
+  --md-on-secondary-container: 173.6 37.8% 85.5%;
+  --md-tertiary: 213.8 54.5% 80.2%;
+  --md-on-tertiary: 210.6 48.5% 19.8%;
+  --md-tertiary-container: 211.8 33.3% 28.8%;
+  --md-on-tertiary-container: 215.2 100% 91%;
+  --md-error: 6.4 100% 83.5%;
+  --md-on-error: 357.1 100% 20.6%;
+  --md-error-container: 355.9 100% 28.8%;
+  --md-on-error-container: 5.9 100% 92%;
+  --md-surface: 171.4 20% 6.9%;
+  --md-surface-dim: 171.4 20% 6.9%;
+  --md-surface-bright: 180 5.5% 21.6%;
+  --md-surface-container-lowest: 180 25% 4.7%;
+  --md-surface-container-low: 171.4 13.7% 10%;
+  --md-surface-container: 171.4 11.9% 11.6%;
+  --md-surface-container-high: 180 7.5% 15.7%;
+  --md-surface-container-highest: 171.4 6.9% 19.8%;
+  --md-on-surface: 162.9 11.5% 88%;
+  --md-surface-variant: 174 7.4% 26.7%;
+  --md-on-surface-variant: 169.1 9.2% 76.7%;
+  --md-outline: 169.1 4.8% 55.5%;
+  --md-outline-variant: 174 7.4% 26.7%;
+  --md-inverse-surface: 162.9 11.5% 88%;
+  --md-inverse-on-surface: 171.4 7.5% 18.2%;
+  --md-inverse-primary: 177.7 100% 20.8%;
+  --md-scrim: 0 0% 0%;
+  --md-shadow: 0 0% 0%;
+  --md-info: 210.6 100% 80%;
+  --md-on-info: 203.6 100% 16.5%;
+  --md-info-container: 203 100% 23.5%;
+  --md-on-info-container: 212.5 100% 90.6%;
+  --md-exito: 160.1 76.3% 50.4%;
+  --md-on-exito: 159.6 100% 11%;
+  --md-exito-container: 160.7 100% 15.9%;
+  --md-on-exito-container: 157.2 98.9% 65.5%;
+  --md-advertencia: 41.4 91% 61%;
+  --md-on-advertencia: 42.2 100% 12.5%;
+  --md-advertencia-container: 43 100% 18%;
+  --md-on-advertencia-container: 38.5 100% 82%;
+  --md-neutro: 210 7.1% 78%;
+  --md-on-neutro: 205.7 7.2% 19%;
+  --md-neutro-container: 210 5.6% 27.8%;
+  --md-on-neutro-container: 210 14.3% 89%;
+}
+
+:root,
+.dark {
+  color-scheme: light;
+  --md-sys-color-primary: hsl(var(--md-primary));
+  --md-sys-color-on-primary: hsl(var(--md-on-primary));
+  --md-sys-color-primary-container: hsl(var(--md-primary-container));
+  --md-sys-color-on-primary-container: hsl(var(--md-on-primary-container));
+  --md-sys-color-secondary: hsl(var(--md-secondary));
+  --md-sys-color-on-secondary: hsl(var(--md-on-secondary));
+  --md-sys-color-secondary-container: hsl(var(--md-secondary-container));
+  --md-sys-color-on-secondary-container: hsl(var(--md-on-secondary-container));
+  --md-sys-color-tertiary: hsl(var(--md-tertiary));
+  --md-sys-color-on-tertiary: hsl(var(--md-on-tertiary));
+  --md-sys-color-tertiary-container: hsl(var(--md-tertiary-container));
+  --md-sys-color-on-tertiary-container: hsl(var(--md-on-tertiary-container));
+  --md-sys-color-error: hsl(var(--md-error));
+  --md-sys-color-on-error: hsl(var(--md-on-error));
+  --md-sys-color-error-container: hsl(var(--md-error-container));
+  --md-sys-color-on-error-container: hsl(var(--md-on-error-container));
+  --md-sys-color-surface: hsl(var(--md-surface));
+  --md-sys-color-surface-dim: hsl(var(--md-surface-dim));
+  --md-sys-color-surface-bright: hsl(var(--md-surface-bright));
+  --md-sys-color-surface-container-lowest: hsl(var(--md-surface-container-lowest));
+  --md-sys-color-surface-container-low: hsl(var(--md-surface-container-low));
+  --md-sys-color-surface-container: hsl(var(--md-surface-container));
+  --md-sys-color-surface-container-high: hsl(var(--md-surface-container-high));
+  --md-sys-color-surface-container-highest: hsl(var(--md-surface-container-highest));
+  --md-sys-color-on-surface: hsl(var(--md-on-surface));
+  --md-sys-color-surface-variant: hsl(var(--md-surface-variant));
+  --md-sys-color-on-surface-variant: hsl(var(--md-on-surface-variant));
+  --md-sys-color-outline: hsl(var(--md-outline));
+  --md-sys-color-outline-variant: hsl(var(--md-outline-variant));
+  --md-sys-color-inverse-surface: hsl(var(--md-inverse-surface));
+  --md-sys-color-inverse-on-surface: hsl(var(--md-inverse-on-surface));
+  --md-sys-color-inverse-primary: hsl(var(--md-inverse-primary));
+  --md-sys-color-scrim: hsl(var(--md-scrim));
+  --md-sys-color-shadow: hsl(var(--md-shadow));
+  --md-sys-color-info: hsl(var(--md-info));
+  --md-sys-color-on-info: hsl(var(--md-on-info));
+  --md-sys-color-info-container: hsl(var(--md-info-container));
+  --md-sys-color-on-info-container: hsl(var(--md-on-info-container));
+  --md-sys-color-exito: hsl(var(--md-exito));
+  --md-sys-color-on-exito: hsl(var(--md-on-exito));
+  --md-sys-color-exito-container: hsl(var(--md-exito-container));
+  --md-sys-color-on-exito-container: hsl(var(--md-on-exito-container));
+  --md-sys-color-advertencia: hsl(var(--md-advertencia));
+  --md-sys-color-on-advertencia: hsl(var(--md-on-advertencia));
+  --md-sys-color-advertencia-container: hsl(var(--md-advertencia-container));
+  --md-sys-color-on-advertencia-container: hsl(var(--md-on-advertencia-container));
+  --md-sys-color-neutro: hsl(var(--md-neutro));
+  --md-sys-color-on-neutro: hsl(var(--md-on-neutro));
+  --md-sys-color-neutro-container: hsl(var(--md-neutro-container));
+  --md-sys-color-on-neutro-container: hsl(var(--md-on-neutro-container));
+}
+.dark {
+  color-scheme: dark;
+}

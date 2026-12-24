@@ -1,0 +1,162 @@
+{
+  "registro": "../../guarnold-hub/ui-registro",
+  "items": {
+    "alert-dialog": {
+      "tag": "ui-v0.1.5",
+      "archivos": {
+        "src/components/ui/alert-dialog.tsx": {
+          "sha256": "f1c589034a4a0b584929e0fcc90ba1d7c944ad63fbada8b614b4451163b2be33",
+          "estado": "intacto"
+        }
+      }
+    },
+    "button": {
+      "tag": "ui-v0.1.5",
+      "archivos": {
+        "src/components/ui/button.tsx": {
+          "sha256": "979aea43beb890c38570f209b1e6f019e617f05eb10f253a9c8aac05d6a06467",
+          "estado": "intacto"
+        }
+      }
+    },
+    "esqueleto-lista": {
+      "tag": "ui-v0.1.5",
+      "archivos": {
+        "src/components/esqueleto-lista.tsx": {
+          "sha256": "a5a6ffe77434f90b9e32c709c51b2a48ac590d88204e662e15c5ac4b18ae181c",
+          "estado": "intacto"
+        }
+      }
+    },
+    "estado-error": {
+      "tag": "ui-v0.1.5",
+      "archivos": {
+        "src/components/estado-error.tsx": {
+          "sha256": "a36b83e3087bed6809ed2ed4d28f2ee3a53758d8c693c5b2ff2a132a110aa0b4",
+          "estado": "intacto"
+        }
+      }
+    },
+    "estado-vacio": {
+      "tag": "ui-v0.1.5",
+      "archivos": {
+        "src/components/estado-vacio.tsx": {
+          "sha256": "86bfff7de9b23312f40cb5920d57b27bae6c112745fa32bc87bab3f655f6eca8",
+          "estado": "intacto"
+        }
+      }
+    },
+    "estilo-base": {
+      "tag": "ui-v0.1.5",
+      "archivos": {
+        "src/styles/estilo-base.css": {
+          "sha256": "bea7e63813aed1b640432fbf38ed5888cb88290b0e4e9c4dca76351ca30e7ce2",
+          "estado": "intacto"
+        }
+      }
+    },
+    "fab": {
+      "tag": "ui-v0.1.5",
+      "archivos": {
+        "src/components/ui/fab.tsx": {
+          "sha256": "9610966c45e11e5cafe3bfef696785e6b3f6d8ef8727a8d7bd8f3fd117fda119",
+          "estado": "intacto"
+        }
+      }
+    },
+    "icon-button": {
+      "tag": "ui-v0.1.5",
+      "archivos": {
+        "src/components/ui/icon-button.tsx": {
+          "sha256": "87d4d92de3774e42c038096184e050c82f07feb870afb7c75fbc159b99c83deb",
+          "estado": "intacto"
+        }
+      }
+    },
+    "popover": {
+      "tag": "ui-v0.1.5",
+      "archivos": {
+        "src/components/ui/popover.tsx": {
+          "sha256": "419b0cc67d6f1a3480b60c25ef61b5fc8da3a513125c61f765eb362dd78b79e0",
+          "estado": "intacto"
+        }
+      }
+    },
+    "radio-group": {
+      "tag": "ui-v0.1.5",
+      "archivos": {
+        "src/components/ui/radio-group.tsx": {
+          "sha256": "2806b90a3bad0e5051601eea405e2d363c0965f142c41a51319c27546890c58b",
+          "estado": "intacto"
+        }
+      }
+    },
+    "selector-tema": {
+      "tag": "ui-v0.1.5",
+      "archivos": {
+        "src/components/selector-tema.tsx": {
+          "sha256": "e117800a2aa8b487ae7401525f290d0541bc519f863b3fbdb74bc9bd6b9eaee9",
+          "estado": "intacto"
+        }
+      }
+    },
+    "skeleton": {
+      "tag": "ui-v0.1.5",
+      "archivos": {
+        "src/components/ui/skeleton.tsx": {
+          "sha256": "bd2c1c8166cb211e47eb1a6ac6b8d0778e03076ada28d8fd517d3a2472acc4fc",
+          "estado": "intacto"
+        }
+      }
+    },
+    "tema-dinamico": {
+      "tag": "ui-v0.1.5",
+      "archivos": {
+        "src/lib/proveedor-tema.tsx": {
+          "sha256": "763ee2190fcd8c21ac7b0641f5590bee17c3b77cc6e8d127a0b3b041c7762030",
+          "estado": "intacto"
+        },
+        "src/lib/tema-dinamico.ts": {
+          "sha256": "41a9036cb88c68d15c1e672bbe6cd74495394bc14b10b9507454a5530e690114",
+          "estado": "intacto"
+        }
+      }
+    },
+    "textos": {
+      "tag": "ui-v0.1.5",
+      "archivos": {
+        "src/lib/textos.tsx": {
+          "sha256": "d31fa60074cd0bc31f85e1795fa26953f8c55300fd710534e345e3f5fc326f6f",
+          "estado": "intacto"
+        }
+      }
+    },
+    "toggle": {
+      "tag": "ui-v0.1.5",
+      "archivos": {
+        "src/components/ui/toggle.tsx": {
+          "sha256": "392f13afa9d3a35a9a77238a13a2e08bfcfcc21c3f027776ab9d3bfb5edf8e7a",
+          "estado": "intacto"
+        }
+      }
+    },
+    "toggle-group": {
+      "tag": "ui-v0.1.5",
+      "archivos": {
+        "src/components/ui/toggle-group.tsx": {
+          "sha256": "5f4530cb557c599c2b36aa1928bedea1ae1872f34f882b439b46ea99e4ac72a4",
+          "estado": "intacto"
+        }
+      }
+    },
+    "utils": {
+      "tag": "ui-v0.1.5",
+      "archivos": {
+        "src/lib/utils.ts": {
+          "sha256": "54b929979612f32737506b0354224f27af87e50c08db21d1eb239f47bd4ff3f9",
+          "estado": "intacto"
+        }
+      }
+    }
+  }
+}
