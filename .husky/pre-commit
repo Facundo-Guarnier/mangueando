@@ -1,0 +1,4 @@
+# El gate corre en un orquestador, ⊥ acá: etapas que cortan al primer fallo, con gitleaks
+# PRIMERO (un secreto es la única falla irreversible una vez pusheada) y `tsc` DESPUÉS de
+# lint-staged (que reescribe archivos con --fix). 🔗 tools/precommit/README.md
+node tools/precommit/run-lint-staged.mjs

@@ -1,0 +1,21 @@
+node_modules
+dist
+.output
+.vinxi
+pnpm-lock.yaml
+package-lock.json
+bun.lock
+routeTree.gen.ts
+
+# `tools/` es el ESTANTE de piezas para copiar, ⊥ codigo que corra desde aca. Cada pieza se formatea
+# donde aterriza, con las reglas del repo que la instala. Formatearla aca ademas la separaria de su
+# copia en el piloto —que ⊥ la formatea, porque su lint-staged solo cubre `src/`, `tests/`, `e2e/` y
+# `supabase/functions/`— y eso es deriva pura de comillas.
+tools/
+
+# Mismo caso: se copia a la raiz del repo destino y se formatea alla.
+eslint.config.base.js
+# las skills se sincronizan byte a byte desde la plantilla del hub; prettier las desincroniza
+.claude/skills/
+# generado por `npm run tema:generar`: formatearlo rompe `tema:check`
+src/styles/tema-m3.css

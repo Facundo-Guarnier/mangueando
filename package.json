@@ -1,0 +1,111 @@
+{
+  "name": "mangueando",
+  "screenName": "Mangueando",
+  "description": "Cuota o efectivo, y cuánto rinde tu plata en cada alternativa de inversión",
+  "private": true,
+  "version": "0.0.0",
+  "gitURL": "https://github.com/Facundo-Guarnier/mangueando",
+  "type": "module",
+  "_scripts": "⚠️ Las guias mandan a correr `npm run verificar:edge`, `npm run test:pwa`, `npm run typecheck`… y este bloque tenia 3 scripts. La plantilla repartia las PIEZAS (tools/edge/, tools/pwa/, tools/scripts/) y ⊥ el comando que las corre: instalabas el verificador y el comando de la guia ⊥ existia. Cada linea de abajo corresponde a una pieza de tools/ — si ⊥ copiaste esa pieza, borra su linea. Lo verifica `tools/verificar-comandos.mjs` del hub.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint --no-error-on-unmatched-pattern src tests e2e tools scripts \"*.ts\" \"*.js\"",
+    "typecheck": "tsc --noEmit --project tsconfig.app.json && tsc --noEmit --project tsconfig.test.json && tsc --noEmit --project tsconfig.node.json",
+    "//format": "! el MISMO alcance que los globs de lint-staged. Si difieren, correrlo a mano deja archivos que el gate despues reformatea — o al reves, toca archivos que el gate ⊥ mira nunca.",
+    "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx}\" \"{tests,e2e}/**/*.{ts,tsx}\" \"supabase/functions/**/*.ts\" \"{scripts,tools}/**/*.{mjs,cjs,ts}\" \"*.{json,yml,yaml}\"",
+    "test": "vitest run --passWithNoTests",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "//test:e2e": "tools/e2e/ — Playwright. `test:rls` y `test:pwa` piden DB/build ∴ ⊥ van en el pre-commit.",
+    "test:e2e": "playwright test tests/e2e",
+    "test:rls": "vitest run --config vitest.rls.config.ts",
+    "test:pwa": "playwright test --config playwright.pwa.config.ts",
+    "//verificar": "Cada uno es una pieza de tools/. Sin su script, la pieza se instala y ⊥ la corre nadie.",
+    "verificar:docs": "node tools/scripts/verificar-docs.mjs",
+    "//verificar:registro": "Las copias del registro de UI contra `registro.lock.json` (guia registro-de-ui.md del hub). Va en el pre-commit y en CI; sin red.",
+    "verificar:registro": "node tools/scripts/verificar-registro.mjs",
+    "//tema": "Solo con Material You: genera `src/styles/tema-m3.css` desde la semilla de `tema-m3.json`. `tema:check` va en CI.",
+    "tema:generar": "node .claude/skills/material-you/scripts/generar-tema.mjs",
+    "tema:check": "node .claude/skills/material-you/scripts/generar-tema.mjs --check",
+    "//ladle": "tools/stories/ — el catalogo de la app. Pide `@ladle/react` y los archivos de `.ladle/`.",
+    "ladle": "ladle serve",
+    "ladle:build": "ladle build",
+    "//verificar:stories": "Abre CADA story en un navegador real y falla si alguna revienta. Pide Ladle corriendo (LADLE_URL). ⊥ va en el pre-commit: necesita un server levantado.",
+    "verificar:stories": "node tools/scripts/verificar-stories.mjs",
+    "capturar:stories": "node tools/scripts/capturar-stories.mjs",
+    "verificar:bundle": "node tools/scripts/verificar-bundle.mjs",
+    "verificar:edge": "node tools/scripts/verificar-edge.mjs",
+    "verificar:seo": "node tools/seo/verificar-seo.mjs",
+    "//  tools/headers/": "verificar-headers.mjs — lee public/_headers; falla ante placeholders",
+    "verificar:headers": "node tools/headers/verificar-headers.mjs",
+    "//  tools/scripts/ (deps)": "verificar-deps.mjs parte runtime/dev (falla solo por runtime); verificar-lockfile.mjs es sin red",
+    "verificar:deps": "node tools/scripts/verificar-deps.mjs",
+    "verificar:lockfile": "node tools/scripts/verificar-lockfile.mjs",
+    "//  tools/flags/": "kill switch runtime + el changelog que ⊥ cuenta por que algo estaba mal",
+    "verificar:changelog": "node tools/flags/verificar-changelog.mjs",
+    "//  tools/backup/": "backup-db.mjs + verificar-restore.mjs — un dump sin ensayo ⊥ es un backup",
+    "backup:db": "node tools/backup/backup-db.mjs",
+    "backup:verificar-restore": "node tools/backup/verificar-restore.mjs",
+    "db:reset": "node tools/scripts/stack-local.mjs db reset --no-seed && npm run db:seed",
+    "db:seed": "node tools/scripts/seed-db.mjs",
+    "dev:secrets": "node tools/scripts/run-with-secrets.mjs npm run dev",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "src/**/*.{ts,tsx,js,jsx}": [
+      "prettier --write",
+      "eslint --fix"
+    ],
+    "{tests,e2e}/**/*.{ts,tsx}": [
+      "prettier --write",
+      "eslint --fix"
+    ],
+    "supabase/functions/**/*.ts": [
+      "prettier --write"
+    ],
+    "{scripts,tools}/**/*.{mjs,cjs,ts}": [
+      "prettier --write"
+    ],
+    "*.{json,yml,yaml}": [
+      "prettier --write"
+    ]
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "19.8.1",
+    "@commitlint/config-conventional": "19.8.1",
+    "@eslint/js": "9.39.5",
+    "@material/material-color-utilities": "0.4.0",
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "9.39.5",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-jsx-a11y": "6.10.2",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.4.26",
+    "globals": "15.15.0",
+    "husky": "9.1.7",
+    "jsdom": "31.3.0",
+    "lint-staged": "16.4.0",
+    "prettier": "3.10.3",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.77.0",
+    "vite": "6.4.6",
+    "vitest": "5.1.2"
+  }
+}

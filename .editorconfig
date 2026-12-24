@@ -1,0 +1,23 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.md]
+trim_trailing_whitespace = false
+
+# Con BOM: sin él, Windows PowerShell 5.1 lee el archivo como ANSI y una raya larga dentro de un texto rompe el script.
+[*.ps1]
+charset = utf-8-bom
+end_of_line = crlf
+
+[*.{py,sql}]
+indent_size = 4
+
+[Makefile]
+indent_style = tab

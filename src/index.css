@@ -1,0 +1,14 @@
+/*
+ * Entrada de estilos (Tailwind 4). El orden importa:
+ *   1. Tailwind. `source(none)` + `@source`: busca clases solo en `src/`. Sin esto escanea todo el repo
+ *      (docs, tests, tools) y genera CSS de clases que la app no usa.
+ *   2. El tema: los colores del contrato (`--md-*`) y la tipografía (`--md-font`). Es lo propio de la app.
+ *   3. El estilo base del registro de UI. No se edita: lo instala `shadcn add` (`SETUP.md` §9), y hasta
+ *      entonces `npm run dev` y `npm run build` fallan porque el archivo no existe.
+ *   4. El CSS propio de la app, si hace falta, al final. Lo que no va en una capa le gana a las utilidades.
+ */
+@import 'tailwindcss' source(none);
+@source '.';
+@import './styles/tema-m3.css';
+@import './styles/tipografia.css';
+@import './styles/estilo-base.css';

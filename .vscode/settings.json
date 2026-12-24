@@ -1,0 +1,46 @@
+{
+  // Formateo al guardar: DESACTIVADO por defecto (estándar del hub).
+  // Descomentar solo en un repo que tenga .prettierrc y quiera formato automático.
+  // "editor.defaultFormatter": "esbenp.prettier-vscode",
+  // "editor.formatOnSave": true,
+  // "editor.codeActionsOnSave": {
+  //   "source.fixAll.eslint": "explicit"
+  // },
+
+  // ESLint: cuándo corre. **Va acá y ⊥ en la config del usuario** — la del usuario vale para una
+  // máquina y un perfil; esta viaja con el repo y la lee VS Code igual.
+  //
+  // El default de la extensión es `onType`: relintea el archivo en CADA tecla, y ⊥ dice nada que
+  // el linteo al guardar ⊥ diga 300 ms después.
+  //
+  // ⚠️ `editor.codeActionsOnSave` se queda SIN DEFINIR, a propósito: marca, ⊥ auto-arregla. Un
+  // auto-fix al guardar sobre un repo con miles de avisos reescribe archivos enteros ∴ el diff
+  // deja de ser revisable. Arreglar de a miles ⊥ es ahorrar trabajo: es perder la revisión.
+  //
+  // CI y `npm run lint` ⊥ se tocan: son la red que ! seguir atajando lo que el editor deje pasar.
+  // Un editor más liviano ⊥ ! comprar un CI más flojo.
+  "eslint.run": "onSave",
+  "eslint.lintTask.enable": false,
+
+  "tailwindCSS.experimental.classRegex": [
+    ["cva\\(([^)]*)\\)", "[\"'`]([^\"'`]*).*?[\"'`]"],
+    ["cn\\(([^)]*)\\)", "[\"'`]([^\"'`]*).*?[\"'`]"]
+  ],
+  "headwind.runOnSave": true,
+  "tailwind-fold.unfoldIfLineSelected": true,
+
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    "*.ts": "${capture}.js, ${capture}.d.ts, ${capture}.test.ts, ${capture}.spec.ts",
+    "*.tsx": "${capture}.ts, ${capture}.*.tsx, ${capture}.module.css, ${capture}.css",
+    "*.js": "${capture}.js.map, ${capture}.min.js, ${capture}.d.ts",
+    "*.jsx": "${capture}.js, ${capture}.*.jsx",
+    "tsconfig.json": "tsconfig.*.json",
+    "package.json": "package-lock.json, yarn.lock, pnpm-lock.yaml, bun.lockb",
+    "vite.config.*": "vite.config.*, vitest.config.*, .env, .env.*"
+  }
+
+  // [FILL PER PROJECT] Config propia del repo (SonarLint, cSpell.words, etc.) va acá.
+  // ⚠️ cSpell.words: SOLO términos de ESTE proyecto. Nunca nombres de otros clientes.
+}

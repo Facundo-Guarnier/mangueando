@@ -1,0 +1,8 @@
+/*
+ * Tipografía del tema. `--md-font` es obligatoria: la usan todos los componentes del registro.
+ * [COMPLETAR POR PROYECTO] Para una fuente propia: `npm install @fontsource-variable/<fuente>`, importarla en
+ * `src/main.tsx` antes de `./index.css` y ponerla primera en la lista.
+ */
+:root {
+  --md-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}

@@ -1,0 +1,124 @@
+name: Secretos y versión
+
+# Un job por PR a `main`: 1) gitleaks sobre lo que `main` todavía no tiene, 2) versión en `package.json`.
+#
+# 💸 Un push a `dev` ⊥ corre NADA en Actions (regla del owner, 2026-12-23): los minutos son limitados.
+#    🔗 guarnold-hub/base-proyectos/docs/guides/ci-minutos.md
+#
+# ⚠️ El archivo ⊥ se renombra: `github.run_number` cuenta POR ARCHIVO de workflow. Con otro nombre vuelve a
+#    1 y el `-bN` de la versión retrocede.
+# ⚠️ Sin `paths-ignore`: también saltearía el escaneo, y los docs se escanean igual que el código.
+# ⚠️ El commit de versión queda como cabeza del PR y GitHub le marca los checks en rojo con 0 segundos
+#    (un push con el `GITHUB_TOKEN` ⊥ dispara workflows). ⊥ es una falla y ⊥ se re-ejecuta: re-ejecutarlo
+#    cancela la corrida buena y la paga de nuevo. Vale la corrida del commit anterior.
+# 🔴 ⊥ se mergea antes de que este job termine en verde: `main` quedaría con la versión anterior, sin tag
+#    nuevo y sin que la PWA avise que hay actualización.
+on:
+  pull_request:
+    branches: [main]
+
+# Por defecto, solo lectura. El job que commitea declara su propio permiso de escritura.
+permissions:
+  contents: read
+
+# De a uno por rama y sin cortar el que corre: dos a la vez subirían la versión dos veces.
+concurrency:
+  group: version-${{ github.head_ref }}
+  cancel-in-progress: false
+
+env:
+  GITLEAKS_VERSION: '8.30.1'
+  # sha256 de gitleaks_8.30.1_linux_x64.tar.gz, tomado de gitleaks_8.30.1_checksums.txt del release.
+  GITLEAKS_SHA256: '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'
+
+jobs:
+  update-metadata:
+    name: Secretos y versión
+    # Un PR desde un fork ⊥ puede escribir en la rama. Dependabot ⊥ gasta minutos: sus PRs se usan de base.
+    if: github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout (historia completa)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # La rama del PR y ⊥ el merge de prueba: sobre ella se commitea la versión.
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+
+      # Primero, y si encuentra algo el job corta acá: ⊥ se versiona encima de un secreto.
+      # Escanea TODO lo que `main` ⊥ tiene, ⊥ solo el último push: un secreto borrado en un commit posterior
+      # sigue en la historia y hay que rotarlo. El pre-commit ya corre gitleaks, pero se saltea con
+      # `--no-verify`; este es el control que no se puede saltear. Binario oficial del release con sha256
+      # fijado (⊥ gitleaks-action: su licencia pide cuenta paga en orgs). Falsos positivos: por fingerprint,
+      # en `.gitleaksignore`.
+      - name: Secretos en lo que no está en main (gitleaks)
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --no-banner --redact --log-opts="origin/main..HEAD" .
+
+      # Una versión por pase a `main`: sube solo si la rama todavía tiene la misma que `main`. Así un push con
+      # el PR abierto ⊥ la vuelve a subir, y si el primer intento falló, el siguiente la sube igual.
+      - name: ¿Sube la versión?
+        id: version
+        run: |
+          leer='JSON.parse(require("fs").readFileSync(0, "utf8")).version'
+          en_main=$(git show origin/main:package.json 2>/dev/null | node -p "$leer" 2>/dev/null || true)
+          en_rama=$(node -p "$leer" < package.json)
+          echo "main: $en_main · rama: $en_rama"
+          # `main` adelante de la rama: entró un PR desde otra rama y `dev` ⊥ se enteró. Son distintas ∴ ⊥
+          # subiría, ni en este pase ni en los que siguen. Se corta con el arreglo a la vista.
+          build() { echo "$1" | sed -nE 's/^.*-b([0-9]+)$/\1/p'; }
+          b_main=$(build "$en_main"); b_rama=$(build "$en_rama")
+          if [ -n "$b_main" ] && [ -n "$b_rama" ] && [ "$b_main" -gt "$b_rama" ]; then
+            echo "::error::main ($en_main) está adelante de esta rama ($en_rama). Integrar main en la rama (git merge origin/main) y pushear."
+            exit 1
+          fi
+          if [ "$en_main" = "$en_rama" ]; then subir=true; else subir=false; fi
+          echo "en_main=$en_main" >> "$GITHUB_OUTPUT"
+          echo "subir=$subir" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Versión en package.json (commit y push)
+        if: steps.version.outputs.subir == 'true'
+        env:
+          RAMA: ${{ github.head_ref }}
+          NUMERO: ${{ github.run_number }}
+          EN_MAIN: ${{ steps.version.outputs.en_main }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          # Versión: AAAA.MM.DD-b(numero_de_build). Ejemplo: 2024.01.18-b125
+          # La fecha ya ordena las versiones. ⊥ copiar este número a un versionCode de Android: si el
+          # contador retrocede, Play Store rechaza la subida.
+          VERSION="$(date +'%Y.%m.%d')-b${NUMERO}"
+          export VERSION
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+
+          # 🔴 SIN `[skip ci]` en el mensaje: con un squash a `main` la marca queda en el cuerpo del commit, y
+          # GitHub y Netlify saltean TODO lo de `main`, también el despliegue de la base.
+          for intento in 1 2 3; do
+            node -e "
+              const fs = require('fs');
+              const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+              pkg.version = process.env.VERSION;
+              pkg.gitURL = process.env.REPO_URL;
+              fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
+            "
+            if git diff --quiet -- package.json; then echo "Sin cambios"; exit 0; fi
+            git add package.json
+            git commit -q -m "chore: update metadata to $VERSION"
+            if git push origin "HEAD:refs/heads/$RAMA"; then echo "Versión: $VERSION"; exit 0; fi
+            echo "Entró otro push a $RAMA: se rehace el commit encima (intento $intento)"
+            git fetch -q origin "$RAMA"
+            git reset -q --hard FETCH_HEAD
+            if [ "$(node -p "JSON.parse(require('fs').readFileSync('package.json', 'utf8')).version")" != "$EN_MAIN" ]; then
+              echo "Ese push ya traía la versión nueva"; exit 0
+            fi
+          done
+          echo "::error::No se pudo pushear la versión después de 3 intentos"
+          exit 1

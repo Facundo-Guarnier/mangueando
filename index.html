@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      Con `noindex` la app no aparece en los buscadores, y `npm run verificar:seo` no pide los metadatos de un sitio público.
+      Al publicar un sitio que se tiene que encontrar: borrar esta etiqueta y completar description, canonical y og:*
+      (SETUP.md, sección 10). Una app que se usa solo con cuenta la conserva.
+    -->
+    <meta name="robots" content="noindex" />
+    <title>Mangueando</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

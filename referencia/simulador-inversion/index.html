@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulador de inversión</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="app">
+  <header class="head">
+    <div class="head-txt">
+      <h1>Simulador de inversión</h1>
+      <p class="verdict" id="verdict">Compará cuánto crece tu plata día a día.</p>
+    </div>
+    <button type="button" class="linkbtn" id="reset">Restablecer valores</button>
+  </header>
+
+  <div class="layout">
+
+    <!-- ===== Datos base ===== -->
+    <section class="panel base" aria-label="Datos base">
+      <div class="pad stack">
+        <p class="eyebrow">Punto de partida</p>
+        <div class="grid2">
+          <label class="field">
+            <span class="lbl">Capital inicial</span>
+            <span class="wrap"><span class="pre">$</span><input id="capital" data-money type="text" inputmode="decimal" autocomplete="off" value="100"></span>
+          </label>
+          <label class="field">
+            <span class="lbl">Aporte cada 30 días</span>
+            <span class="wrap"><span class="pre">$</span><input id="aporte" data-money type="text" inputmode="decimal" autocomplete="off" value="0"></span>
+          </label>
+          <div class="field">
+            <label class="lbl" for="days">Duración</label>
+            <span class="wrap"><input id="days" type="text" inputmode="numeric" autocomplete="off" value="90"><span class="unit">días</span></span>
+            <div class="presets" id="presets" aria-label="Duraciones rápidas">
+              <button type="button" class="preset" data-d="30">30</button>
+              <button type="button" class="preset" data-d="90">90</button>
+              <button type="button" class="preset" data-d="180">180</button>
+              <button type="button" class="preset" data-d="365">365</button>
+            </div>
+          </div>
+          <label class="field">
+            <span class="lbl">Inflación mensual</span>
+            <span class="wrap"><input id="infl" type="text" inputmode="decimal" autocomplete="off" value="2"><span class="unit">%</span></span>
+          </label>
+        </div>
+        <p class="hint dim" id="days-hint"></p>
+        <fieldset class="k-ui" id="ap-mode-box">
+          <legend>El aporte</legend>
+          <div class="seg">
+            <label><input type="radio" name="apmode" value="fijo" checked><span>Queda fijo</span></label>
+            <label><input type="radio" name="apmode" value="infl"><span>Sube con la inflación</span></label>
+          </div>
+          <p class="hint" id="ap-hint"></p>
+        </fieldset>
+      </div>
+      <div class="pad stack sep">
+        <fieldset class="k-ui">
+          <legend>Las tasas se cargan como</legend>
+          <div class="seg">
+            <label><input type="radio" name="ratemode" value="tna" checked><span>TNA anual</span></label>
+            <label><input type="radio" name="ratemode" value="mes"><span>Mensual</span></label>
+          </div>
+          <p class="hint" id="mode-hint"></p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- ===== Resultados ===== -->
+    <section class="panel out" aria-label="Resultados">
+      <div class="out-in">
+        <div class="tools">
+          <p class="eyebrow" id="out-title">Capital al día 90</p>
+          <div class="segs">
+            <div class="seg sm k-ui" role="radiogroup" aria-label="Valores">
+              <label><input type="radio" name="view" value="nom" checked><span>Nominal</span></label>
+              <label><input type="radio" name="view" value="real"><span>Pesos de hoy</span></label>
+              <label><input type="radio" name="view" value="usd"><span>US$ de hoy</span></label>
+            </div>
+            <div class="seg sm k-ui" role="radiogroup" aria-label="Qué muestra el gráfico">
+              <label><input type="radio" name="metric" value="cap" checked><span>Capital</span></label>
+              <label><input type="radio" name="metric" value="gain"><span>Ganancia</span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="cards" id="cards"></div>
+
+        <div class="legend-row">
+          <button type="button" class="chip k-infl" id="t-infl" aria-pressed="true"><span class="dash"></span>Inflación (para no perder)</button>
+          <span class="hint">Tocá una tarjeta para ocultar o mostrar su curva.</span>
+          <button type="button" class="linkbtn" id="t-all" hidden>Mostrar todas</button>
+        </div>
+
+        <div class="chart-box">
+          <canvas id="chart" role="img" aria-label="Capital por día de cada alternativa"></canvas>
+          <div class="empty" id="empty" hidden>Todas las curvas están ocultas. Tocá una tarjeta para mostrarla.</div>
+        </div>
+
+        <details class="how">
+          <summary>Cómo se calcula</summary>
+          <ul>
+            <li>Una tasa mensual se aplica cada 30 días y equivale a una TNA de mensual × 365 ÷ 30.</li>
+            <li>La cuenta remunerada acredita cada día la TNA ÷ 365 y reinvierte lo ganado.</li>
+            <li>El plazo fijo y el préstamo pagan cada 30 días. Entre un pago y otro se muestra el interés devengado, es decir, la parte ya ganada del próximo pago. Por eso las curvas suben parejo en vez de saltar.</li>
+            <li>El plazo fijo UVA muestra su valor devengado: cada día el capital se ajusta por la UVA y suma la parte proporcional de la tasa adicional. Al vencimiento se renueva con todo lo acumulado. La UVA real sigue a la inflación con unas semanas de demora; acá varía lo que cargues.</li>
+            <li>El dólar va en línea recta desde el precio de hoy hasta el precio estimado al final. Cada aporte compra dólares al precio de ese día, y el valor es lo que obtendrías vendiéndolos a ese precio.</li>
+            <li>El préstamo dura toda la simulación, con una cuota cada 30 días. Se cuenta lo que todavía te deben más lo cobrado, que queda quieto o sigue rindiendo según la curva. Desde que empieza el impago, la deuda pendiente vale solo el porcentaje que esperás recuperar.</li>
+            <li>Los aportes entran cada 30 días en cada alternativa: a la cuenta, como un plazo fijo nuevo, como un UVA nuevo, en dólares, al destino de reinversión del préstamo, o quietos en el préstamo sin reinvertir.</li>
+            <li>"Ganancia" resta todo lo que pusiste (capital y aportes). "Pesos de hoy" divide cada valor por la inflación acumulada hasta ese día.</li>
+            <li>"US$ de hoy" pasa cada valor a dólares al precio de ese día y le descuenta la inflación en dólares. Muestra cuánto vale tu plata en dólares con el poder de compra de hoy, para todas las alternativas.</li>
+            <li>La alternativa marcada como mayor se elige solo entre las curvas visibles.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===== Alternativas ===== -->
+    <section class="panel alts" aria-label="Alternativas">
+      <div class="alts-h">
+        <p class="eyebrow">Configurar alternativas</p>
+        <button type="button" class="linkbtn" id="toggle-alts">Abrir todas</button>
+      </div>
+
+      <details class="alt k-cuenta" data-key="cuenta">
+        <summary><span class="dot"></span><span class="alt-name">Cuenta remunerada</span><span class="chev" aria-hidden="true"></span><span class="alt-sum" id="sum-cuenta"></span></summary>
+        <div class="alt-body">
+          <p class="about">Te acreditan interés todos los días y el capital crece sobre sí mismo.</p>
+          <label class="field">
+            <span class="lbl rate-lbl" data-name="Tasa">Tasa nominal anual</span>
+            <span class="wrap"><input id="r-cuenta" type="text" inputmode="decimal" autocomplete="off"><span class="unit rate-unit">% TNA</span></span>
+            <span class="hint dim" id="cuenta-hint"></span>
+          </label>
+        </div>
+      </details>
+
+      <details class="alt k-pf" data-key="pf">
+        <summary><span class="dot"></span><span class="alt-name">Plazo fijo</span><span class="chev" aria-hidden="true"></span><span class="alt-sum" id="sum-pf"></span></summary>
+        <div class="alt-body">
+          <p class="about">Cada 30 días te pagan el interés del período.</p>
+          <label class="field">
+            <span class="lbl rate-lbl" data-name="Tasa">Tasa nominal anual</span>
+            <span class="wrap"><input id="r-pf" type="text" inputmode="decimal" autocomplete="off"><span class="unit rate-unit">% TNA</span></span>
+            <span class="hint dim" id="pf-rate-hint"></span>
+          </label>
+          <fieldset>
+            <legend>Qué hacés con el interés</legend>
+            <div class="seg">
+              <label><input type="radio" name="pfmode" value="acc" checked><span>Acumulado</span></label>
+              <label><input type="radio" name="pfmode" value="out"><span>No acumulado</span></label>
+            </div>
+            <p class="hint" id="pf-hint"></p>
+          </fieldset>
+        </div>
+      </details>
+
+      <details class="alt k-uva" data-key="uva">
+        <summary><span class="dot"></span><span class="alt-name">Plazo fijo UVA</span><span class="chev" aria-hidden="true"></span><span class="alt-sum" id="sum-uva"></span></summary>
+        <div class="alt-body">
+          <p class="about">El capital se ajusta por la UVA, que sigue a la inflación, y encima te pagan una tasa chica. Se renueva al vencimiento.</p>
+          <label class="field">
+            <span class="lbl rate-lbl" data-name="Tasa adicional">Tasa adicional nominal anual</span>
+            <span class="wrap"><input id="r-uva" type="text" inputmode="decimal" autocomplete="off"><span class="unit rate-unit">% TNA</span></span>
+            <span class="hint dim" id="uva-rate-hint"></span>
+          </label>
+          <fieldset>
+            <legend>Plazo de cada renovación</legend>
+            <div class="seg">
+              <label><input type="radio" name="uvaterm" value="90" checked><span>90 días</span></label>
+              <label><input type="radio" name="uvaterm" value="180"><span>180 días</span></label>
+              <label><input type="radio" name="uvaterm" value="365"><span>365 días</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Variación de la UVA</legend>
+            <div class="seg">
+              <label><input type="radio" name="uvasrc" value="infl" checked><span>Igual a la inflación</span></label>
+              <label><input type="radio" name="uvasrc" value="own"><span>Otra</span></label>
+            </div>
+          </fieldset>
+          <label class="field" id="uva-own-box" hidden>
+            <span class="lbl">Variación mensual de la UVA</span>
+            <span class="wrap"><input id="uva-var" type="text" inputmode="decimal" autocomplete="off" value="2"><span class="unit">% por mes</span></span>
+          </label>
+          <p class="note" id="uva-info"></p>
+        </div>
+      </details>
+
+      <details class="alt k-usd" data-key="usd">
+        <summary><span class="dot"></span><span class="alt-name">Dólar</span><span class="chev" aria-hidden="true"></span><span class="alt-sum" id="sum-usd"></span></summary>
+        <div class="alt-body">
+          <p class="about">En vez de invertir, comprás dólares hoy y los vendés al final. El precio se mueve en línea recta entre hoy y tu estimación.</p>
+          <div class="grid2">
+            <label class="field">
+              <span class="lbl">Precio hoy</span>
+              <span class="wrap"><span class="pre">$</span><input id="usd-now" data-money type="text" inputmode="decimal" autocomplete="off" value="1450"></span>
+            </label>
+            <label class="field">
+              <span class="lbl">Precio estimado al final</span>
+              <span class="wrap"><span class="pre">$</span><input id="usd-end" data-money type="text" inputmode="decimal" autocomplete="off" value="1530"></span>
+            </label>
+          </div>
+          <label class="field">
+            <span class="lbl">Inflación en dólares</span>
+            <span class="wrap"><input id="usd-infl" type="text" inputmode="decimal" autocomplete="off" value="3"><span class="unit">% anual</span></span>
+            <span class="hint dim">Cuánto poder de compra pierde el dólar por año.</span>
+          </label>
+          <dl class="kv" id="usd-info"></dl>
+        </div>
+      </details>
+
+      <details class="alt k-loan" data-key="loan">
+        <summary><span class="dot"></span><span class="alt-name">Préstamo</span><span class="chev" aria-hidden="true"></span><span class="alt-sum" id="sum-loan"></span></summary>
+        <div class="alt-body">
+          <p class="about">Prestás todo el capital y te lo devuelven en cuotas cada 30 días durante la simulación. Se compara con y sin reinvertir las cuotas.</p>
+          <label class="field">
+            <span class="lbl rate-lbl" data-name="Tasa">Tasa nominal anual</span>
+            <span class="wrap"><input id="r-loan" type="text" inputmode="decimal" autocomplete="off"><span class="unit rate-unit">% TNA</span></span>
+            <span class="hint dim" id="loan-rate-hint"></span>
+          </label>
+          <fieldset>
+            <legend>Sistema de amortización</legend>
+            <div class="seg">
+              <label><input type="radio" name="ltype" value="fr" checked><span>Francés</span></label>
+              <label><input type="radio" name="ltype" value="al"><span>Alemán</span></label>
+              <label><input type="radio" name="ltype" value="am"><span>Americano</span></label>
+            </div>
+            <p class="hint" id="ltype-hint"></p>
+          </fieldset>
+          <p class="note" id="cuota-info"></p>
+          <fieldset>
+            <legend>Si reinvertís, cada cuota va a</legend>
+            <div class="seg">
+              <label><input type="radio" name="dest" value="cuenta" checked><span>Cuenta remunerada</span></label>
+              <label><input type="radio" name="dest" value="plazo"><span>Plazo fijo</span></label>
+            </div>
+            <p class="hint" id="dest-hint"></p>
+          </fieldset>
+          <div class="box" id="imp-box">
+            <fieldset>
+              <legend>Riesgo de impago</legend>
+              <div class="seg">
+                <label><input type="radio" name="imp" value="none" checked><span>Paga todo</span></label>
+                <label><input type="radio" name="imp" value="int"><span>Solo interés</span></label>
+                <label><input type="radio" name="imp" value="all"><span>No paga</span></label>
+              </div>
+              <p class="hint" id="imp-hint"></p>
+            </fieldset>
+            <div class="grid2" id="imp-fields" hidden>
+              <label class="field">
+                <span class="lbl">Desde la cuota</span>
+                <span class="wrap"><input id="imp-from" type="text" inputmode="numeric" autocomplete="off" value="2"><span class="unit" id="imp-of">de 3</span></span>
+              </label>
+              <label class="field">
+                <span class="lbl">Capital que recuperás</span>
+                <span class="wrap"><input id="imp-rec" type="text" inputmode="decimal" autocomplete="off" value="0"><span class="unit">%</span></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </details>
+    </section>
+
+  </div>
+
+    <!-- ===== Análisis del préstamo ===== -->
+    <section class="panel loan k-loan" aria-label="Análisis del préstamo">
+      <div class="loan-in">
+        <section class="k-loan2">
+          <div class="sec-h"><h2><span class="dot"></span>Qué tasa cobrar si no reinvertís</h2></div>
+          <p class="txt">Si la plata que te devuelven queda quieta, el préstamo tiene que rendir por sí solo. Esta es la tasa mínima para terminar el día <b id="be-day">90</b> con lo mismo que cada alternativa.</p>
+          <div class="be" id="be-list"></div>
+          <p class="txt" id="be-sum"></p>
+        </section>
+        <section class="k-loan">
+          <div class="sec-h">
+            <h2><span class="dot"></span>Cronograma del préstamo</h2>
+            <p class="hint dim" id="sched-sub"></p>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead id="sched-head"></thead>
+              <tbody id="sched-body"></tbody>
+              <tfoot id="sched-foot"></tfoot>
+            </table>
+          </div>
+          <p class="txt" id="sched-sum"></p>
+        </section>
+      </div>
+    </section>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="src/calc.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

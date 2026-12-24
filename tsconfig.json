@@ -1,0 +1,15 @@
+{
+  // No compila nada: el código lo cubren los tres de abajo (`npm run typecheck`). Los `paths` se repiten acá
+  // porque el CLI de shadcn lee ESTE archivo para resolver `@/` al instalar del registro. Van sin `baseUrl`.
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.test.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}

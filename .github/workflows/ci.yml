@@ -1,0 +1,81 @@
+name: CI
+
+# 💸 Un push a `dev` ⊥ corre NADA: todo va en el PR a `main`. Abrirlo al final, con todo listo y probado en
+# local, porque cada push con el PR abierto vuelve a correr todo.
+# 🔗 guarnold-hub/base-proyectos/docs/guides/ci-minutos.md
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**']
+
+# El token por defecto viene con permisos de ESCRITURA en muchos repos. Declararlo de solo
+# lectura a nivel workflow acota el daño si una action comprometida corre acá: ⊥ puede pushear,
+# ⊥ puede abrir releases. Un job que necesite mas, se lo agrega el solo.
+permissions:
+  contents: read
+
+# Un PR/push nuevo cancela la corrida previa del mismo ref: ⊥ se acumulan colas de CI.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint, tests, build y dependencias
+    # Dependabot ⊥ gasta minutos: sus PRs se usan de base, ⊥ se mergean tal cual.
+    if: github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: npm
+
+      # ⊥ pide red: lee el lockfile y nada mas. Va ANTES del `npm ci`: si un paquete viene de un origen
+      # raro, ⊥ se llega a ejecutar su `postinstall`.
+      - name: Lockfile (origen e inmutabilidad)
+        run: npm run verificar:lockfile
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # Sin red. Las copias de los componentes del registro de UI contra `registro.lock.json`, y el tema
+      # generado contra su semilla (solo si el repo usa Material You: es el que tiene `tema-m3.json`).
+      - name: Registro de UI
+        run: npm run verificar:registro
+
+      - name: Tema al día con su semilla
+        if: ${{ hashFiles('tema-m3.json') != '' }}
+        run: npm run tema:check
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      # El tope del arranque se fija por proyecto: `verificar-bundle.mjs --tope=<KB>` en `package.json`.
+      - name: Tamaño del arranque
+        run: npm run verificar:bundle
+
+      # Era un job aparte: repetía checkout, setup y `npm ci` para 1-2 s de trabajo, y se facturaba 1 min.
+      # `!cancelled()`: corre aunque fallen los tests, para que una corrida muestre todos los rojos.
+      #
+      # Este SI pide red, y por eso vive aca y ⊥ en el pre-commit: un gate que falla estando sin
+      # conexion se saltea con `--no-verify`, y un gate que se saltea ⊥ es un gate.
+      # Sale con codigo 75 cuando ⊥ pudo preguntarle al registry, para que "⊥ pude averiguar" ⊥ se
+      # confunda con "hay vulnerabilidades" — que es justo lo que el `npm audit` pelado ⊥ distingue.
+      - name: Dependencias (auditoria runtime/dev)
+        if: ${{ !cancelled() }}
+        run: npm run verificar:deps

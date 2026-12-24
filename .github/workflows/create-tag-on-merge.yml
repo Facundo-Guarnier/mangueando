@@ -1,0 +1,54 @@
+name: Create Tag on Main
+
+# Copia completa de `guarnold-hub/.github/workflows/create-tag-on-merge.yml`: este repo es PÚBLICO y GitHub ⊥ deja
+# que un repo público llame a un reutilizable de uno privado (la corrida falla sin jobs). ⊥ cambiarla por el caller
+# de la plantilla. Si cambia el reutilizable del hub, se copia de nuevo.
+#
+# Corre en todo merge a `main`, sin filtro de `paths`: si `package.json` ⊥ cambió, el merge salió con la versión
+# vieja y esto tiene que fallar para que se note.
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  tag-version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # crear el tag
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Read Version from package.json
+        id: get_version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "VERSION=$VERSION" >> $GITHUB_ENV
+          echo "Detectada versión: $VERSION"
+
+      # Script propio en vez de una action de terceros (contents: write ⊥ se confía en un tag
+      # móvil ajeno).
+      - name: Create Git Tag
+        run: |
+          # Al remoto y ⊥ al checkout, que es superficial y ⊥ trae los tags. Con un tag anotado, la segunda
+          # línea (`^{}`) es el commit.
+          existente=$(git ls-remote origin "refs/tags/$VERSION" "refs/tags/$VERSION^{}" | tail -n 1 | cut -f 1)
+          if [ "$existente" = "$(git rev-parse HEAD)" ]; then
+            echo "El tag $VERSION ya existe en este commit. ⊥ se crea uno nuevo."
+            exit 0
+          fi
+          if [ -n "$existente" ]; then
+            echo "::error::main tiene código nuevo con la versión $VERSION, que ya estaba publicada: se mergeó antes de que «Secretos y versión» la subiera. ⊥ hay tag nuevo ni la PWA avisa. Se corrige en el próximo PR de dev a main, que trae la versión nueva."
+            exit 1
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag "$VERSION"
+          git push origin "$VERSION"

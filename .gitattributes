@@ -1,0 +1,43 @@
+# Fin de línea, decidido POR EL REPO y ⊥ por la config de cada máquina.
+#
+# Suele "funcionar igual" mientras el unico dev tenga `core.autocrlf=true`: git guarda LF y
+# entrega CRLF en el working copy. Eso ⊥ es una garantia, es una coincidencia de configuracion.
+#
+# El problema aparece en la SEGUNDA máquina. Sin `.gitattributes`, un clon con `core.autocrlf`
+# apagado (o `false`) commitea CRLF, y a partir de ahí cada archivo que se toca aparece como
+# reescrito ENTERO en el diff. Es un modo de falla caro de dos maneras: los diffs dejan de ser
+# revisables, y el linter empieza a reportar miles de errores que ⊥ son de código.
+#
+# ∴ se declara acá y deja de depender de que cada dev tenga la config correcta.
+# ⚠️ ANTES de agregarlo, medir. Si el repo ya esta en LF el diff es CERO:
+#     git ls-files --eol | grep -c 'i/crlf'      # 0 = seguro, agregalo y listo
+#   Si da > 0, agregarlo NO alcanza y renormalizar toca todos esos archivos.
+#   Si alguna vez hay que renormalizar (`git add --renormalize .`), eso SI toca todo y va como
+#   commit propio, aislado, ⊥ mezclado con cambios de codigo.
+
+* text=auto eol=lf
+
+# Binarios: ⊥ tocar, ⊥ diffear como texto.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.zip binary
+*.keystore binary
+*.jks binary
+
+# Scripts de Windows: ! conservar CRLF o PowerShell puede quejarse en algunos entornos.
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Generado: se marca para que GitHub lo colapse en los diffs y ⊥ cuente en el lenguaje del repo.
+package-lock.json linguist-generated=true -diff
+# [AJUSTAR POR PROYECTO] la ruta de los tipos generados de Supabase.
+src/integrations/supabase/types.ts linguist-generated=true
