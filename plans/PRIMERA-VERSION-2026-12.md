@@ -129,7 +129,7 @@ En el catálogo de la app (`src/stories/`), con los componentes reales y los est
 |---|---|---|
 | O1 | [TÉCNICA] ¿Con qué se dibujan los gráficos? El registro de UI no trae ninguno. Candidato: Recharts, con menos puntos por curva (10 años son 3.650 días por 7 series) | SIM7 |
 | O2 | [TÉCNICA] ¿Los colores de las 7 series se regeneran bien con cada color del selector? El tema dinámico admite colores propios; falta comprobar que se distingan | SIM7, D10 |
-| O3 | [TÉCNICA] ¿Las dos API responden desde el sitio publicado, con su política de seguridad? Probadas solo por línea de comandos | DAT1 |
+| O3 | [TÉCNICA] ¿Las dos API responden desde el sitio publicado, con su política de seguridad? Desde Chrome, en local y con esa política, las dos dieron 200. Falta repetirlo con el dominio real | DAT1 |
 | O4 | ¿Qué cuenta y qué banco se usan como valor inicial de cada tasa? Las fuentes traen 22 cuentas y 32 bancos | DAT1 |
 | O5 | ¿Con qué dominio se publica? | D9 |
 
