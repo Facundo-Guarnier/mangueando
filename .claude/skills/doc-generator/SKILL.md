@@ -11,7 +11,7 @@ Explore code. Distill architecture. Write granular docs. ⊥ noise.
 
 Trigger: `/doc-generator <path>`.
 Scope: `src/` + `supabase/migrations/`.
-Check: `docs/INDEX.md` ! exist.
+Check: `docs/INDEX.md`. Repo w/o it → create it on Register.
 
 ## Steps
 
@@ -20,7 +20,7 @@ Map components & persistence:
 - Data: Tables, views, RPC signatures `rpc("fn", {args})`.
 - Logic: Hooks, context, `useState`/`useReducer`.
 - UI: Hierarchy & key props.
-⊥ Bugs/gaps in `docs/tabs/`. ∴ Move to `issues/uxui_report.md`.
+⊥ Bugs/gaps in `docs/tabs/`. ∴ Report them to the user (pendientes → GuarNote).
 
 ### 2. Write
 Path: `docs/tabs/<feature>/`.

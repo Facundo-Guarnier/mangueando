@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Hook PreToolUse (matcher Bash): bloquea `git add -A`, `git add .`, `git add --all`
+ * Hook PreToolUse (matcher Bash|PowerShell): bloquea `git add -A`, `git add .`, `git add --all`
  * y `git commit -a` / `-am` / `--all`.
  *
  * Por que: en el mismo repo trabajan varios agentes a la vez. Un `git add -A` se lleva
@@ -13,9 +13,15 @@
 
 const { leerEntrada } = require('./entrada-hook.cjs')
 
-/** Separa un comando en segmentos simples (por &&, ||, ;, | y saltos de linea). */
-function segmentos(comando) {
-  return String(comando).split(/&&|\|\||;|\||\r?\n/)
+/**
+ * Separa un comando en segmentos simples (por &&, ||, ;, | y saltos de linea).
+ * Antes une las lineas cortadas: con `\` en Bash y con el acento grave en PowerShell. En PowerShell una
+ * barra al final de linea es parte de una ruta (`cd C:\repo\`): unirla esconderia el `git add` de abajo.
+ */
+function segmentos(comando, herramienta) {
+  return String(comando)
+    .replace(herramienta === 'PowerShell' ? /`\r?\n/g : /\\\r?\n/g, ' ')
+    .split(/&&|\|\||;|\||\r?\n/)
 }
 
 /** Tokeniza respetando comillas simples y dobles. */
@@ -30,8 +36,20 @@ function tokens(segmento) {
 }
 
 /** Devuelve { sub, args } si el segmento es un `git <sub> ...`; si no, null. */
-function subcomandoGit(toks) {
-  if (toks[0] !== 'git') return null
+function subcomandoGit(crudos) {
+  // `& git`, `& "C:\...\git.exe"`, `(git add .)`, `{ git add . }`: se quita lo que rodea al comando.
+  const toks = crudos.map((t) => t.replace(/[)}]+$/, '')).filter(Boolean)
+  // `if ($?) {git add .}`, `try { ... }`, `foreach (...) { ... }`: el comando empieza despues de la llave.
+  const llave = toks.findIndex((t) => t.includes('{'))
+  if (/^(if|elseif|else|foreach|for|while|try|catch|finally)\b/i.test(toks[0]) && llave !== -1) {
+    const resto = toks[llave].slice(toks[llave].indexOf('{') + 1)
+    toks.splice(0, llave + 1, ...(resto ? [resto] : []))
+  }
+  // `& git`, `{ git`, y en Bash `then git` / `do git` / `else git`.
+  while (toks.length && /^([&({]+|then|do|else)$/.test(toks[0])) toks.shift()
+  if (!toks.length) return null
+  const programa = toks[0].replace(/^[&({]+/, '').split(/[\\/]/).pop()
+  if (!/^git(\.exe)?$/i.test(programa)) return null
   let i = 1
   while (i < toks.length && toks[i].startsWith('-')) {
     // Opciones globales con valor: -C <ruta>, -c <clave=valor>
@@ -50,15 +68,15 @@ function tieneFlagCorto(args, letra) {
 /**
  * Devuelve null si el comando no es amplio, o { motivo } si lo es.
  */
-function analizarComando(comando) {
+function analizarComando(comando, herramienta = 'Bash') {
   if (typeof comando !== 'string') return null
-  for (const seg of segmentos(comando)) {
+  for (const seg of segmentos(comando, herramienta)) {
     const g = subcomandoGit(tokens(seg))
     if (!g) continue
 
     if (g.sub === 'add') {
       const amplio =
-        g.args.some((a) => ['--all', '.', './', '*', ':/'].includes(a)) ||
+        g.args.some((a) => ['--all', '.', './', '.\\', '*', ':/'].includes(a)) ||
         tieneFlagCorto(g.args, 'A')
       if (amplio) return { motivo: 'git add -A / git add . (incluye cambios de otros agentes)' }
     }
@@ -79,8 +97,8 @@ const MENSAJE =
 
 function main() {
   const entrada = leerEntrada()
-  if (!entrada || entrada.tool_name !== 'Bash') process.exit(0)
-  const res = analizarComando(entrada.tool_input && entrada.tool_input.command)
+  if (!entrada || !['Bash', 'PowerShell'].includes(entrada.tool_name)) process.exit(0)
+  const res = analizarComando(entrada.tool_input && entrada.tool_input.command, entrada.tool_name)
   if (!res) process.exit(0)
   process.stderr.write(MENSAJE.replace('{motivo}', res.motivo) + '\n')
   process.exit(2)

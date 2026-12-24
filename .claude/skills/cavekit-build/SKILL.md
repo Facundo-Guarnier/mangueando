@@ -1,6 +1,6 @@
 ---
 name: cavekit-build
-description: "Implementa una tarea de GuarNote (#AAAA-XXXX, leída por su MCP) siguiendo planificar, ejecutar y verificar, y lleva su estado y sus criterios de aceptación. Para tareas grandes el agente principal planifica y delega en subagentes implementador, verificador y revisor. Usala cuando el usuario pida implementar o continuar una tarea con ID explícito. NO usarla sin ID de tarea (pedirlo primero), para auditorías (cavekit-audit) ni para diagnosticar un fallo de CI (pr-fix)."
+description: "Implementa una tarea de GuarNote (#AAAA-XXXX, leída por su MCP) siguiendo planificar, ejecutar y verificar, y lleva su estado y sus criterios de aceptación. Para tareas grandes el agente principal planifica y delega en subagentes implementador, verificador y revisor. Usala cuando el usuario pida implementar o continuar una tarea con ID explícito. NO usarla sin ID de tarea (pedirlo primero), para auditorías ni para diagnosticar un fallo de CI (pr-fix)."
 ---
 
 # build — implement task

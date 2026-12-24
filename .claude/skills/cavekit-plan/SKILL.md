@@ -95,7 +95,8 @@ Sections (skip N/A, keep order):
    - **The flow**: screen → screen with **labeled** transitions ("taps Enter", ⊥ a bare "→"). A
      transition you can't label = a step ⊥ decided yet → §8 open question.
    - **Mobile**: what changes at 390 px. The width nobody looks at while writing.
-   - **Where it'll be SEEN**: the flow-board story to build (`src/stories/`, 🔗 `tools/stories/`).
+   - **Where it'll be SEEN**: the flow-board story to build, if the repo has a story catalog
+     (check its config for where stories live; 🔗 `guarnold-hub/base-proyectos/tools/stories/`).
      The mockup IS that story over the real components — ⊥ a `prototypes/` folder to move later
      (🔗 `guarnold-hub/base-proyectos/docs/principles/herramientas-en-silo.md`, del hub).
 8. **Preguntas abiertas / decisiones de diseño pendientes** — table, IDs `O1, O2…` + impact.

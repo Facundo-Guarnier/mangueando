@@ -14,19 +14,18 @@ Protocolo para auditar, listar, preguntar y solucionar errores antes o durante l
 ## Mandatory Flow
 
 ### PASO 1 — Auditoría Local de PR (CI Mock)
-Ejecutar los checks de integración locales secuencialmente para replicar el workflow de GitHub Actions:
-1. **Linter & Formatter & Unit/Int Tests**:
-   `node scripts/run-lint-staged.mjs`
-2. **React Doctor Audit**:
-   `npx react-doctor@latest --fail-on error --offline`
-3. **RLS Tests** (la base local va con `supa start`: el Docker del server está siempre arriba y no se prende Docker en la PC; sin acceso al server, preguntar si hay un Docker propio iniciado):
-   `vitest run tests/rls`
-4. **E2E Tests** (Preguntar si la app está corriendo):
-   `npx playwright test`
+Leer el workflow del PR en `.github/workflows/` (si ya corrió, el que falló) y correr en local los mismos pasos, en el mismo orden y
+con los scripts del `package.json` del repo. Lo que el workflow no corre no se agrega, y ninguna carpeta de
+tests se da por supuesta: qué entra en cada corrida lo dice `vitest.config` (o `vite.config`) y
+`playwright.config`.
+
+Si hay tests contra la base (RLS), la base local es la del server: `supa start`, nunca `supabase` ni un
+Docker en la PC; sin acceso al server, preguntar si hay un Docker propio iniciado. Antes de un E2E, preguntar
+si la app está corriendo.
 
 ### PASO 2 — Clasificar y Listar
 Presentar al usuario la lista consolidada de fallos clasificados por nivel de severidad y origen:
-- `🔴 CRITICAL`: Fallos de Tests (Unit/Int/RLS/E2E) o React Doctor.
+- `🔴 CRITICAL`: Fallos de Tests (Unit/Int/RLS/E2E) o de build.
 - `🟡 WARNING/ERROR`: Fallos de Tipado (TSC) o Lint/Style (ESLint/Prettier).
 
 ### PASO 3 — Preguntar e Interactuar
@@ -39,7 +38,6 @@ Presentar al usuario la lista consolidada de fallos clasificados por nivel de se
    - `npx eslint --fix <archivos>`
 2. **Correcciones manuales guiadas**:
    - Errores TSC: Arreglar contratos/interfaces sin usar `any`.
-   - React Doctor: Resolver anti-patrones en el render o en el uso de hooks.
    - Tests: Ejecutar el test específico (`npx vitest run <test_file>`) con variables mockeadas para depurar.
 
 ### PASO 5 — Re-verificación
@@ -52,4 +50,4 @@ Presentar al usuario la lista consolidada de fallos clasificados por nivel de se
 - **Limpieza**: Remover cualquier archivo de test temporal (`trivial.test.ts`, etc.) o debuggers (`console.log`) antes de dar por cerrada la sesión.
 
 ## Trigger
-- User mentions: "pr falló", "errors en pr", "test.yml falló", "react-doctor falló", "CI/CD error", "/pr-fix".
+- User mentions: "pr falló", "errors en pr", "test.yml falló", "CI/CD error", "/pr-fix".

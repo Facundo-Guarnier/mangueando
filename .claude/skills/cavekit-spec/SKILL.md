@@ -1,6 +1,6 @@
 ---
 name: cavekit-spec
-description: "Crea o edita SPEC.md y las tareas en GuarNote (vía su MCP): distilla un proyecto nuevo, crea una tarea, extrae la spec del código o enmienda un invariante o una tarea abierta. Es el único que modifica la spec y el contenido de las tareas. Usala cuando el usuario pida una tarea nueva, una spec o cambiar un criterio. NO usarla para implementar código (cavekit-build) ni para registrar un bug con causa (cavekit-backprop)."
+description: "Crea o edita SPEC.md y las tareas en GuarNote (vía su MCP): distilla un proyecto nuevo, crea una tarea, extrae la spec del código o enmienda un invariante o una tarea abierta. Es el único que modifica la spec y el contenido de las tareas. Usala cuando el usuario pida una tarea nueva, una spec o cambiar un criterio. NO usarla para implementar código (cavekit-build)."
 ---
 
 # spec: mutador de SPEC.md y de las tareas

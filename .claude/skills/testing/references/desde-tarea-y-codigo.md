@@ -8,13 +8,13 @@ origen de cada `it()`, nombres) están allí.
 Entradas: la tarea de GuarNote leída con `get_task` (`details.acceptance_criteria` y el `## §V` del
 `content`) y `SPEC.md` (§V global).
 
-Ejemplo de mapeo:
+Ejemplo de mapeo (las rutas de tests son ilustrativas: las reales salen de `vitest.config` del repo):
 
 | Criterio §A | Tipo | Archivo | Test |
 |---|---|---|---|
 | "el botón guardar queda deshabilitado sin cambios" | componente | `src/components/Perfil.tsx` | `tests/unit/components/Perfil.test.tsx` |
 | "rol carrier no ve el panel interno" | gating | `src/components/Panel.tsx` | `tests/unit/components/Panel.test.tsx` |
-| "RLS impide leer filas de otro usuario" | integración SQL | — | fuera de unit: `tests/rls/` |
+| "RLS impide leer filas de otro usuario" | integración SQL | — | fuera de unit: tests de RLS |
 
 Cada criterio que no entra en unit se anota en el reporte como "no cubrible en unit", con el motivo.
 
