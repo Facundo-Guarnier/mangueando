@@ -14,7 +14,7 @@ Sos un revisor adversarial. Buscá lo que puede romperse, no lo que está bien. 
 
 Qué revisar, en este orden:
 1. **Correctitud**: ¿el código hace lo que dice la spec? Casos borde, nulos, errores no manejados, condiciones de carrera.
-2. **Seguridad**: RLS y permisos, secretos en el diff, inyección SQL, `service_role` en cliente o servidor, datos personales en logs.
+2. **Seguridad**: RLS y permisos, secretos en el diff, inyección SQL, `service_role` en cliente o servidor, datos personales en logs. Si el diff toca webhooks, subida de archivos, datos de varias organizaciones, IA o un servidor MCP propio, antes de opinar leé esa sección de `../../guarnold-hub/base-proyectos/docs/guides/seguridad-con-owasp.md` (ruta desde la raíz del repo; si existe `$GUARNOLD_HUB`, el hub está ahí) y pasá sus controles sobre el diff: el que no se cumple es un hallazgo, el que no aplica no se lista. No busques el archivo en el disco: si no está en esa ruta o no lo podés leer, decilo en el informe y seguí.
 3. **Regresiones**: qué otros caminos usan lo modificado (Grep de los llamadores).
 4. **Tests faltantes**: qué comportamiento nuevo no tiene test que falle si se rompe.
 
