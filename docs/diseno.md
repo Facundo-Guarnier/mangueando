@@ -46,7 +46,10 @@ Tono informal en el nombre, sobrio en los datos.
 - **Los números usan cifras de ancho fijo** (`tabular-nums`) y formato `es-AR`: `$ 1.234,56`. Se acepta coma o punto al escribir.
 - **Un dato precargado muestra su fuente y su fecha.** Uno editado a mano se distingue y se puede volver atrás.
 - **Un campo inválido se marca y no se calcula** con un valor inventado: se conserva el último resultado válido y se dice qué falta.
-- **La cuenta de usuario no existe**: el shell va sin menú de cuenta ni «Cerrar sesión». La versión se muestra en Supuestos.
+- **La cuenta de usuario no existe**: el shell va sin menú de cuenta ni «Cerrar sesión».
+- **Todas las pantallas terminan con el pie de marca** (`pie-marca` en banda: versión, código y firma) **y llevan el selector de tema
+  flotante**, abajo a la derecha. Por eso ninguna pantalla usa un `fab` propio y `page-shell` va sin `barraInferior`: el lugar de la
+  barra lo deja el pie.
 
 ## Colores de las series
 

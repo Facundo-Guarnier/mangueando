@@ -195,3 +195,17 @@ it('Supuestos: si el BCRA responde mal, sigue con el último dato guardado y mue
   expect(campo(/^Dólar hoy/)).toHaveValue('1.500')
   expect(screen.getAllByText(/31\/10\/2026/).length).toBeGreaterThan(0)
 })
+
+it('en todas las pantallas están el pie de marca y el selector de tema', async () => {
+  montar()
+  for (const destino of ['Cuotas', 'Simulador', 'Supuestos']) {
+    await userEvent.click(screen.getAllByRole('link', { name: destino })[0])
+    await screen.findByRole('heading', { level: 1 }, CON_CARGA)
+    expect(screen.getByText(`v${__APP_VERSION__}`)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Guarnold/ })).toHaveAttribute(
+      'href',
+      'https://guarnold.com.ar'
+    )
+    expect(screen.getAllByRole('button', { name: /tema/i })).toHaveLength(1)
+  }
+})

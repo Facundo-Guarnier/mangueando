@@ -1,9 +1,8 @@
-import { Bookmark, Info, Palette, SlidersHorizontal } from 'lucide-react'
+import { Bookmark, Info, SlidersHorizontal } from 'lucide-react'
 import { CardSeccion } from '@/components/card-seccion'
 import { useConfirmar } from '@/components/dialogo-confirmar'
 import { ListaEscenarios } from '@/components/escenarios/ListaEscenarios'
 import { PageShell } from '@/components/page-shell'
-import { SelectorTema } from '@/components/selector-tema'
 import { CardInflacionYDolar } from '@/components/supuestos/CardInflacionYDolar'
 import { ListaAlternativas } from '@/components/supuestos/ListaAlternativas'
 import { Button } from '@/components/ui/button'
@@ -32,12 +31,7 @@ export default function Supuestos() {
   }
 
   return (
-    <PageShell
-      title="Supuestos"
-      subtitle="Lo que comparten las dos herramientas."
-      ancho="lectura"
-      barraInferior
-    >
+    <PageShell title="Supuestos" subtitle="Lo que comparten las dos herramientas." ancho="lectura">
       <div className="grid grid-cols-1 gap-4">
         <CardInflacionYDolar />
         <CardSeccion
@@ -59,26 +53,10 @@ export default function Supuestos() {
         >
           <ListaEscenarios />
         </CardSeccion>
-        <CardSeccion titulo="Apariencia" icono={<Palette />} extra={<SelectorTema />}>
-          <p className="text-m3-body-md text-on-surface-variant">
-            Elegí el color de la app y el modo claro u oscuro.
-          </p>
-        </CardSeccion>
         <CardSeccion titulo="Acerca de" icono={<Info />}>
           <p className="text-m3-body-md text-on-surface-variant">
             Los resultados son estimaciones con los datos que cargás. No son una recomendación de
             inversión.
-          </p>
-          <p className="text-m3-body-sm text-on-surface-variant">
-            Versión {__APP_VERSION__}.{' '}
-            <a
-              className="rounded-xs text-primary underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-hidden"
-              href="https://github.com/Facundo-Guarnier/mangueando"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Código en GitHub
-            </a>
           </p>
         </CardSeccion>
       </div>

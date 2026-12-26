@@ -31,6 +31,7 @@ const CORE_ASSETS = [
   '/tema-inicial.js',
   '/icono.svg',
   '/icono-192.png',
+  '/guarnold_firma.png',
 ]
 
 /**

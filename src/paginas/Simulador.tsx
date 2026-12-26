@@ -31,7 +31,6 @@ export default function Simulador() {
     <PageShell
       title="Simulador"
       subtitle="Cuánto tendrías si ponés la plata en cada alternativa."
-      barraInferior
       actions={<AccionesEscenario herramienta="simulador" />}
     >
       <div className="grid grid-cols-1 items-start gap-4 min-[1200px]:grid-cols-[22rem_minmax(0,1fr)]">

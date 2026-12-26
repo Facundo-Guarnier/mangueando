@@ -31,7 +31,6 @@ export default function Cuotas() {
   return (
     <PageShell
       title="Cuota o efectivo"
-      barraInferior
       actions={<AccionesEscenario herramienta="cuotas" sinDatos={!compra} />}
     >
       {/* `scroll-mt`: al llegar a un campo con el teclado, la respuesta pegada arriba no lo tapa. */}
