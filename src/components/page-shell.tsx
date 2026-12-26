@@ -35,7 +35,7 @@ type PageShellProps = Omit<React.ComponentProps<'section'>, 'title'> & {
  * Título `title-lg` en compacto, `headline-sm` desde 600 px y `headline-md` desde 1200 px.
  * Padding horizontal 12 (16 desde 600), superior 16 (20 desde 600) e inferior 24. Con un botón flotante en
  * la página (`data-flotante="true"`, como el de `selector-tema`), abajo deja además su lugar. Con la banda
- * de `pie-marca` debajo, `barraInferior` va en `false`: el lugar de la barra lo deja la banda.
+ * de `pie-marca` debajo, el lugar de la barra lo deja ella: `barraInferior` no reserva nada.
  */
 function PageShell({
   title,
@@ -58,7 +58,7 @@ function PageShell({
       className={cn(
         'px-3 pt-4 pb-[max(1.5rem,var(--flotante-en-contenido,var(--flotante-alto,0px)))] min-[600px]:px-4 min-[600px]:pt-5',
         barraInferior &&
-          'max-[600px]:pb-[max(calc(var(--barra-inferior-alto,calc(env(safe-area-inset-bottom)+5rem))+1.5rem),var(--flotante-en-contenido,var(--flotante-alto,0px)))] max-[600px]:teclado:pb-3',
+          'max-[600px]:pb-[max(calc(var(--barra-en-contenido,var(--barra-inferior-alto,calc(env(safe-area-inset-bottom)+5rem)))+1.5rem),var(--flotante-en-contenido,var(--flotante-alto,0px)))] max-[600px]:teclado:pb-3',
         className
       )}
       {...props}

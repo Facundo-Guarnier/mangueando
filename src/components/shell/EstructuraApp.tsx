@@ -4,11 +4,11 @@ import { Link, Outlet, useLocation } from 'react-router-dom'
 import { AppShell } from '@/components/app-shell'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { EsqueletoLista } from '@/components/esqueleto-lista'
+import { PieGuarnold } from '@/components/PieGuarnold'
 import { SelectorTema } from '@/components/selector-tema'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { useApp } from '@/estado/contexto'
 import { LogoMangueando } from './LogoMangueando'
-import { PieMangueando } from './PieMangueando'
 
 const DESTINOS = [
   { id: 'cuotas', etiqueta: 'Cuotas', icono: <CreditCard /> },
@@ -47,35 +47,32 @@ export function EstructuraApp() {
         activo: d === actual,
         enlace: <Link to={`/${d.id}`} />,
       }))}
+      pie={
+        <PieGuarnold nombre="Mangueando" repoUrl="https://github.com/Facundo-Guarnier/mangueando" />
+      }
+      flotante={<SelectorTema flotante />}
     >
-      {/* El pie va al fondo aunque la pantalla sea corta. */}
-      <div className="flex min-h-dvh flex-col">
-        <div className="flex-1">
-          {aviso ? (
-            <div className="px-3 pt-4 min-[600px]:px-4">
-              <Alert>
-                <TriangleAlert />
-                <AlertTitle>{AVISO[aviso].titulo}</AlertTitle>
-                <AlertDescription>{AVISO[aviso].detalle}</AlertDescription>
-              </Alert>
-            </div>
-          ) : null}
-          {/* `key`: al ir a otra pantalla, un error de la anterior no se queda puesto. */}
-          <ErrorBoundary key={pathname} nombre={pathname}>
-            <Suspense
-              fallback={
-                <div className="p-4">
-                  <EsqueletoLista />
-                </div>
-              }
-            >
-              <Outlet />
-            </Suspense>
-          </ErrorBoundary>
+      {aviso ? (
+        <div className="px-3 pt-4 min-[600px]:px-4">
+          <Alert>
+            <TriangleAlert />
+            <AlertTitle>{AVISO[aviso].titulo}</AlertTitle>
+            <AlertDescription>{AVISO[aviso].detalle}</AlertDescription>
+          </Alert>
         </div>
-        <PieMangueando />
-      </div>
-      <SelectorTema flotante />
+      ) : null}
+      {/* `key`: al ir a otra pantalla, un error de la anterior no se queda puesto. */}
+      <ErrorBoundary key={pathname} nombre={pathname}>
+        <Suspense
+          fallback={
+            <div className="p-4">
+              <EsqueletoLista />
+            </div>
+          }
+        >
+          <Outlet />
+        </Suspense>
+      </ErrorBoundary>
     </AppShell>
   )
 }

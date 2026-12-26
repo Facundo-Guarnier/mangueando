@@ -476,10 +476,12 @@
     }
   }
   /*
-   * Con la banda al final de la página, el lugar lo deja ella y no el contenido. Desde 840 px el botón
-   * queda a su costado: el contenido deja solo lo que el botón sobresale de la banda (57 px).
+   * Con la banda al final de la página, el lugar de la barra y del botón lo deja ella y no el contenido.
+   * Desde 840 px el botón queda a su costado: el contenido deja solo lo que el botón sobresale de la
+   * banda (57 px).
    */
   :root:has([data-slot='pie-marca'][data-variante='banda']) {
+    --barra-en-contenido: 0px;
     --flotante-en-contenido: 0px;
   }
   @media (width >= 840px) {

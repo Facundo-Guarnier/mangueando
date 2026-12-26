@@ -23,8 +23,8 @@ const IconoGitHub = createLucideIcon('github', [
 type PieMarcaProps = Omit<React.ComponentProps<'footer'>, 'children'> & {
   /**
    * `suelto` (por defecto): sin fondo, para debajo de una card (`pagina-entrada`).
-   * `banda`: el pie de una página, a todo el ancho, con línea arriba, fondo `surface` y el enlace a la
-   * marca con contorno. Desde 360 px de ancho entra en un renglón, con una marca corta.
+   * `banda`: el pie de una página, a todo el ancho, con línea arriba y fondo `surface`. Va en `app-shell`,
+   * prop `pie`. Desde 360 px de ancho entra en un renglón, con una marca corta.
    */
   variante?: 'suelto' | 'banda'
   /** Nombre de la app. */
@@ -103,7 +103,7 @@ function PieMarca({
         {version ? (
           <span
             data-slot="pie-marca-version"
-            className="shrink-0 rounded-full bg-primary-container px-2 py-0.5 text-m3-label-md whitespace-nowrap text-on-primary-container"
+            className="shrink-0 rounded-full bg-primary-container px-2 py-0.5 font-mono text-m3-label-sm whitespace-nowrap text-on-primary-container"
           >
             {t.version(version)}
           </span>
@@ -119,12 +119,13 @@ function PieMarca({
       >
         <Button
           asChild
-          variant={banda ? 'outline' : 'text'}
+          variant="outline"
           className={cn(
-            'max-w-full gap-1 text-on-surface-variant',
+            // Rectángulo con fondo. 32 o 36 px visuales; el `after:` extiende el área táctil a 40.
+            "h-8 max-w-full gap-1 rounded-md border-outline-variant bg-surface-container-high px-2 py-1 text-m3-label-md text-on-surface-variant after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']",
             banda
-              ? 'min-w-0 shrink border-outline-variant px-2 @min-[35rem]/pie:gap-2 @min-[35rem]/pie:px-4'
-              : 'px-3 min-[600px]:gap-2'
+              ? 'min-w-0 shrink @min-[35rem]/pie:h-9 @min-[35rem]/pie:gap-2 @min-[35rem]/pie:px-3 @min-[35rem]/pie:text-m3-label-lg'
+              : 'min-[600px]:h-9 min-[600px]:gap-2 min-[600px]:px-3 min-[600px]:text-m3-label-lg'
           )}
         >
           <a href={marca.url} target="_blank" rel="noopener noreferrer">
@@ -138,7 +139,7 @@ function PieMarca({
               <span className={banda ? '@min-[60rem]/pie:hidden' : 'min-[600px]:hidden'}>
                 {t.por}
               </span>
-              <strong className="truncate text-primary">{marca.nombre}</strong>
+              <strong className="truncate text-on-surface">{marca.nombre}</strong>
             </span>
           </a>
         </Button>
@@ -172,7 +173,7 @@ function PieMarca({
             // En compacto, la base chica es la que decide si entra en el renglón; después crece hasta su
             // ancho. En un solo renglón, la firma cede antes que los nombres.
             banda &&
-              '@max-[35rem]/pie:-ml-2 @max-[35rem]/pie:h-8 @max-[35rem]/pie:max-w-max @max-[35rem]/pie:flex-[1_1_1.75rem] @max-[35rem]/pie:overflow-hidden @min-[40rem]/pie:min-w-7 @min-[40rem]/pie:shrink-[9999]'
+              '@max-[35rem]/pie:-ml-2 @max-[35rem]/pie:h-8 @max-[35rem]/pie:max-w-max @max-[35rem]/pie:flex-[1_1_1.75rem] @max-[35rem]/pie:overflow-hidden @min-[40rem]/pie:-my-1 @min-[40rem]/pie:h-12 @min-[40rem]/pie:min-w-7 @min-[40rem]/pie:shrink-[9999]'
           )}
         >
           {/* Invisible: solo da el ancho según la proporción de la imagen. */}

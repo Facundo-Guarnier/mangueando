@@ -369,6 +369,13 @@ type AppShellProps = Omit<React.ComponentProps<'div'>, 'children'> & {
   textos?: Partial<TextosShell>
   /** Id del `<main>` (destino de un «Saltar al contenido»). */
   idContenido?: string
+  /**
+   * Pie de todas las pantallas (`<PieMarca variante="banda" … />`). Va después de `<main>`, al fondo de la
+   * ventana aunque la pantalla sea corta, y por encima de la barra inferior.
+   */
+  pie?: React.ReactNode
+  /** Botón fijo de toda la app (`<SelectorTema flotante />`). La página le deja su lugar. */
+  flotante?: React.ReactNode
   children?: React.ReactNode
 }
 
@@ -390,7 +397,7 @@ type AppShellProps = Omit<React.ComponentProps<'div'>, 'children'> & {
  *
  * Lo que NO hace: consultar datos, conocer la sesión o el router, filtrar por permisos. Los
  * enlaces llegan como elementos (`enlace`) y el estado activo por `activo`. Las páginas usan
- * `PageShell` con `barraInferior` cuando el shell muestra la barra inferior.
+ * `PageShell` con `barraInferior` cuando el shell muestra la barra inferior, con `pie` o sin él.
  */
 function AppShell({
   marca,
@@ -404,6 +411,8 @@ function AppShell({
   ventana: ventanaForzada,
   textos: textosProp,
   idContenido,
+  pie,
+  flotante,
   className,
   children,
   ...props
@@ -482,7 +491,7 @@ function AppShell({
     </div>
   )
 
-  const pie =
+  const pieDeCuenta =
     compacto || !hayCuenta ? undefined : rail ? (
       <div className="flex justify-center py-3">
         <MenuCuenta
@@ -551,7 +560,7 @@ function AppShell({
           aria-label={textosUi.navegacionPrincipal}
           expanded={!rail}
           header={cabecera}
-          footer={pie}
+          footer={pieDeCuenta}
           className="sticky top-0 h-dvh self-start overflow-x-hidden overflow-y-auto transition-[width] duration-m3-medium ease-m3-standard"
         >
           {destinos.map((d) => (
@@ -572,9 +581,13 @@ function AppShell({
           ))}
         </NavigationRail>
       )}
-      <main id={idContenido} className="min-w-0 flex-1">
-        {children}
-      </main>
+      {/* Sin pie, el envoltorio no cuenta: `<main>` se ubica como hijo directo del shell. */}
+      <div className={pie ? 'flex min-w-0 flex-1 flex-col' : 'contents'}>
+        <main id={idContenido} className="min-w-0 flex-1">
+          {children}
+        </main>
+        {pie}
+      </div>
       {conBarra ? (
         <BarraInferior
           destinos={destinos}
@@ -586,6 +599,7 @@ function AppShell({
           etiquetaNav={textosUi.navegacionPrincipal}
         />
       ) : null}
+      {flotante}
     </div>
   )
 }
