@@ -59,7 +59,7 @@ function AlertDialogContent({
         data-slot="alert-dialog-content"
         className={cn(
           // Centrado y tope contra lo visible con teclado: igual que `dialog`.
-          'fixed top-[calc(var(--desfase-visible,0px)+var(--alto-visible,100dvh)/2)] left-1/2 z-50 grid max-h-[calc(var(--alto-visible,100dvh)-1rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-2xl bg-surface-container-high p-6 text-on-surface shadow-m3-3 duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
+          'fixed top-[calc(var(--desfase-visible,0px)+var(--alto-visible,100dvh)/2)] left-1/2 z-50 grid max-h-[calc(var(--alto-visible,100dvh)-1rem)] w-[calc(100%-min(2rem,10vw))] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-2xl bg-surface-container-high p-[min(1.5rem,8vw)] text-on-surface shadow-m3-3 duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
           className
         )}
         {...props}
@@ -95,7 +95,7 @@ function AlertDialogTitle({
   return (
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
-      className={cn('text-m3-headline-sm text-on-surface', className)}
+      className={cn('text-m3-headline-sm wrap-break-word text-on-surface', className)}
       {...props}
     />
   )
@@ -121,7 +121,7 @@ function AlertDialogAction({
   return (
     <AlertDialogPrimitive.Action
       data-slot="alert-dialog-action"
-      className={cn(buttonVariants({ variant: 'text' }), className)}
+      className={cn(buttonVariants({ variant: 'text', multilinea: true }), className)}
       {...props}
     />
   )
@@ -134,7 +134,7 @@ function AlertDialogCancel({
   return (
     <AlertDialogPrimitive.Cancel
       data-slot="alert-dialog-cancel"
-      className={cn(buttonVariants({ variant: 'text' }), className)}
+      className={cn(buttonVariants({ variant: 'text', multilinea: true }), className)}
       {...props}
     />
   )

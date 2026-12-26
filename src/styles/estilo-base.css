@@ -489,6 +489,66 @@
   }
 
   /*
+   * Lugar de la ✕ de `dialog` y `sheet` al lado del título: lo que ocupa desde el borde menos el margen del
+   * panel. Solo si el encabezado y el título van sin `className` (`data-estandar`): el CSS no puede leer cómo
+   * quedó alineado uno que la app ajusta, y reservarlo ahí correría títulos cortos que están bien. Por lo mismo,
+   * tampoco en un panel que la app centra, pone en fila o en columnas.
+   */
+  [data-slot='dialog-content'][data-con-cruz] {
+    --lugar-de-la-cruz: calc(3.5rem - min(1.5rem, 8vw));
+  }
+  [data-slot='sheet-content'][data-con-cruz] {
+    --lugar-de-la-cruz: calc(3rem - min(1.5rem, 8vw));
+  }
+  [data-con-cruz]:not(
+      [class*='items-'],
+      [class*='justify-'],
+      [class*='grid-cols-'],
+      [class*='flex-row'],
+      [class~='flex']:not([class*='flex-col']),
+      [class~='w-fit']
+    )
+    > :is([data-slot='dialog-header'], [data-slot='sheet-header'])[data-estandar]
+    > :is([data-slot='dialog-title'], [data-slot='sheet-title'])[data-estandar] {
+    padding-right: var(--lugar-de-la-cruz);
+  }
+  /* La hoja centra su encabezado en el teléfono: ahí lo deja de los dos lados. */
+  @media (width < 40rem) {
+    [data-con-cruz]:not(
+        [class*='items-'],
+        [class*='justify-'],
+        [class*='grid-cols-'],
+        [class*='flex-row'],
+        [class~='flex']:not([class*='flex-col']),
+        [class~='w-fit']
+      )
+      > [data-slot='sheet-header'][data-estandar]
+      > [data-slot='sheet-title'][data-estandar] {
+      padding-left: var(--lugar-de-la-cruz);
+    }
+  }
+  /* Una palabra muy larga del título se parte, en lugar de ensanchar el panel. */
+  :is(
+      [data-slot='dialog-content'],
+      [data-slot='alert-dialog-content'],
+      [data-slot='sheet-content']
+    ):not(
+      [class*='items-'],
+      [class*='justify-'],
+      [class*='grid-cols-'],
+      [class*='flex-row'],
+      [class~='flex']:not([class*='flex-col']),
+      [class~='w-fit']
+    )
+    > :is(
+      [data-slot='dialog-header'],
+      [data-slot='alert-dialog-header'],
+      [data-slot='sheet-header']
+    ) {
+    min-width: 0;
+  }
+
+  /*
    * Alias --md-sys-color-* derivados del contrato: los define el estilo base, no el tema, para que
    * un tema escrito a mano con las 31 variables no pierda el fondo del body ni el anillo de foco.
    * Se declaran en :root y en cada raíz de modo o de tema (.dark, .light, [data-tema]) para que se
