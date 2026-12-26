@@ -171,3 +171,27 @@ it('Supuestos: sin red avisa y ofrece reintentar', async () => {
   ).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Reintentar' })).toBeEnabled()
 })
+
+it('Supuestos: si el BCRA responde mal, sigue con el último dato guardado y muestra su fecha', async () => {
+  const dato = (valor: number) => ({ valor, fecha: '2026-10-31' })
+  localStorage.setItem(
+    'mangueando:bcra:v1',
+    JSON.stringify({
+      consultado: 0,
+      dolar: dato(1500),
+      inflacionMensual: dato(0.02),
+      inflacionEsperada: dato(0.0225),
+    })
+  )
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation(() => Promise.resolve(new Response('{}')))
+  )
+  montar('/supuestos')
+  expect(
+    await screen.findByText('El Banco Central no respondió bien', {}, CON_CARGA)
+  ).toBeInTheDocument()
+  expect(campo(/^Inflación \(/)).toHaveValue('2,25')
+  expect(campo(/^Dólar hoy/)).toHaveValue('1.500')
+  expect(screen.getAllByText(/31\/10\/2026/).length).toBeGreaterThan(0)
+})
