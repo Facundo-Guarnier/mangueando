@@ -152,3 +152,9 @@ En el catálogo de la app (`src/stories/`), con los componentes reales y los est
 7. App instalable y publicación, después de resolver O3 y O5.
 
 Cada paso baja a una tarea en GuarNote.
+
+## Bitácora de estado
+
+- 2026-12-26: O1 resuelta: Recharts, con un máximo de 180 puntos por curva.
+- 2026-12-26: O2 resuelta: los colores de las series son fijos por modo y no salen del tema ([docs/diseno.md](../docs/diseno.md)).
+- 2026-12-26: implementado en `dev`: motor, guardado, las tres pantallas, precarga del BCRA y app instalable. Falta publicar (O3 y O5).

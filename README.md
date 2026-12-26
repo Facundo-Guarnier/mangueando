@@ -2,14 +2,16 @@
 
 App para decidir qué hacer con tu plata en Argentina: si conviene pagar en cuotas o en efectivo, y cuánto rinde cada alternativa de inversión.
 
-> **Estado: en diseño.** El repo tiene la teoría, las decisiones y la base técnica. Las dos herramientas todavía no están programadas.
+> **Estado: primera versión funcionando en local.** Todavía no está publicada.
 
-## Funcionalidades previstas
+## Funcionalidades
 
 - **Cuota o efectivo**: compara el precio de contado contra las cuotas y dice qué conviene y por cuánto. Muestra la tasa escondida en el financiamiento, también cuando se anuncia «sin interés».
 - **Simulador de rendimientos y préstamos**: compara día a día cuenta remunerada, plazo fijo, plazo fijo UVA, dólar y préstamo, con aportes, inflación y riesgo de impago.
 - **Datos al día**: inflación y dólar precargados desde el Banco Central, siempre editables. Las tasas las cargás vos.
+- **Escenarios**: guardás una compra o una simulación con sus tasas, y las pasás a otro dispositivo con un archivo.
 - **Sin cuenta**: la configuración y los escenarios quedan en tu dispositivo.
+- **Instalable**: se agrega al teléfono y funciona sin conexión.
 
 Es una herramienta de cálculo, no asesoramiento financiero.
 
@@ -17,7 +19,8 @@ Es una herramienta de cálculo, no asesoramiento financiero.
 
 - React 19, TypeScript y Vite
 - Tailwind 4 con componentes propios sobre Radix, y un tema Material You
-- Vitest para las pruebas
+- Recharts para el gráfico y Zod para validar lo guardado y lo que llega de afuera
+- Vitest y Playwright para las pruebas, y Ladle para el catálogo de componentes
 
 ## Uso
 
@@ -28,6 +31,8 @@ npm install
 npm run dev     # http://localhost:5183
 npm test
 npm run build
+npm run test:pwa   # sin conexión y versión nueva, en un navegador
+npm run ladle      # catálogo de componentes, http://localhost:61003
 ```
 
 ## Estructura

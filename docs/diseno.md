@@ -47,3 +47,12 @@ Tono informal en el nombre, sobrio en los datos.
 - **Un dato precargado muestra su fuente y su fecha.** Uno editado a mano se distingue y se puede volver atrás.
 - **Un campo inválido se marca y no se calcula** con un valor inventado: se conserva el último resultado válido y se dice qué falta.
 - **La cuenta de usuario no existe**: el shell va sin menú de cuenta ni «Cerrar sesión». La versión se muestra en Supuestos.
+
+## Colores de las series
+
+Los siete colores del gráfico están en `src/styles/series.css` y **no cambian con el color del tema**. Se probó derivarlos de
+la semilla: Material les da a todos la misma luminosidad y, con las siete curvas juntas, varias se confunden.
+
+Cada modo tiene sus valores, comprobados para daltonismo y contraste contra `surface-container-high`. La inflación no es una
+alternativa: va en gris y punteada. Para cambiar un color hay que volver a comprobar los seis juntos, en los dos modos y en el
+orden del archivo, con un validador de paletas (separación para daltonismo y contraste), y mirar el gráfico.

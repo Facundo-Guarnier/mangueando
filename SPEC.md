@@ -6,7 +6,7 @@
 
 ## §G GOAL
 App finanzas personales AR. 2 herramientas, 1 motor: simulador rendimientos+préstamos & «cuota o efectivo».
-Estado: base + docs. ⊥ código de herramientas todavía. Plan: `plans/PRIMERA-VERSION-2026-12.md`.
+Estado: primera versión completa en `dev`, ⊥ publicada. Plan: `plans/PRIMERA-VERSION-2026-12.md`.
 
 ## §C CONSTRAINTS
 - Stack: React 19 + Vite + Tailwind 4 + registro de UI del hub (shadcn/Radix, lucide). Tema: `docs/diseno.md`.
@@ -17,12 +17,13 @@ Estado: base + docs. ⊥ código de herramientas todavía. Plan: `plans/PRIMERA-
 - Repo público: ⊥ secretos, ⊥ datos personales, ⊥ nombres de otros proyectos.
 
 ## §I INTERFACES
-Previstas, ⊥ implementadas:
 - modulo: `src/motor/` → puro: tasas, instrumentos, simulador, cuotas. ⊥ DOM|React|red.
 - modulo: `src/datos/` → fuentes externas + caché local. Valida con Zod.
-- modulo: `src/guardado/` → `localStorage` versionado. Única puerta a datos usuario.
+- modulo: `src/guardado/` → `localStorage` versionado + export/import. Única puerta a datos usuario.
+- modulo: `src/estado/` → tienda + `useApp()`. Pantallas leen & cambian por acá.
 - rutas: `/cuotas`, `/simulador`, `/supuestos`.
-- storage: `mangueando:v1` → `{ version, supuestos, simulador, cuotas, escenarios[] }`.
+- storage: `mangueando:v1` → `{ version, supuestos, origenes, tasasComo, simulador, cuotas, escenarios[] }`. Ilegible → copia en `mangueando:v1:danado`.
+- storage: `mangueando:bcra:v1` → último dato BCRA, vigencia 6 h.
 - api: GET `https://api.bcra.gob.ar/estadisticas/v4.0/monetarias` → variables 4|27|29. Solo inflación & dólar.
 
 ## §V INVARIANTS
