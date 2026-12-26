@@ -128,3 +128,22 @@ export function totalizarPrestamo(sim: Simulacion, e: EntradaSimulador): Totales
     perdida: sim.hayImpago ? sim.adeudado * (1 - e.impagoRecupera) : 0,
   }
 }
+
+export type Medida = 'capital' | 'ganancia'
+export type PuntoCurva = { dia: number } & Record<SerieId, number>
+
+/**
+ * Los puntos que se dibujan: uno cada tantos días para no pasar `maximo`, y siempre el último. Con más puntos que píxeles
+ * el gráfico se ve igual y tarda más.
+ */
+export function armarCurvas(v: SimulacionVista, medida: Medida, maximo = 180): PuntoCurva[] {
+  const ultimo = v.puesto.length - 1
+  const paso = Math.max(1, Math.ceil(ultimo / maximo))
+  const dias = Array.from({ length: Math.floor(ultimo / paso) + 1 }, (_, i) => i * paso)
+  if (dias[dias.length - 1] !== ultimo) dias.push(ultimo)
+  return dias.map((dia) => {
+    const base = medida === 'ganancia' ? v.puesto[dia] : 0
+    const valores = Object.fromEntries(SERIES.map((id) => [id, v.series[id][dia] - base]))
+    return { dia, ...(valores as Record<SerieId, number>) }
+  })
+}

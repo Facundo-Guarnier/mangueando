@@ -68,3 +68,6 @@ export function buscarTasaMinima(
   }
   return { estado: 'hay', tna: alto }
 }
+
+/** Hacia arriba y con dos decimales de porcentaje: la tasa que se muestra tiene que alcanzar de verdad. */
+export const redondearTasaMinima = (tasa: number): number => Math.ceil(tasa * 1e4 - 1e-8) / 1e4
