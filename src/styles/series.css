@@ -1,0 +1,23 @@
+/*
+ * Un color fijo por alternativa. No salen de la semilla del tema: Material los deja a todos con la misma luminosidad y,
+ * con las siete curvas juntas, se confunden. El orden y los valores están comprobados para daltonismo y contraste
+ * sobre `surface-container-high`, en los dos modos. Qué hacer para cambiarlos: `docs/diseno.md`.
+ */
+:root {
+  --serie-cuenta: #1f6fd0;
+  --serie-plazo-fijo: #d9560f;
+  --serie-uva: #00917a;
+  --serie-dolar: #a87400;
+  --serie-prestamo-reinvertido: #d0407f;
+  --serie-prestamo-quieto: #6a4ce2;
+  --serie-inflacion: hsl(var(--md-on-surface-variant));
+}
+
+.dark {
+  --serie-cuenta: #338ced;
+  --serie-plazo-fijo: #e76624;
+  --serie-uva: #00a888;
+  --serie-dolar: #d28e05;
+  --serie-prestamo-reinvertido: #e24d8b;
+  --serie-prestamo-quieto: #9887ef;
+}

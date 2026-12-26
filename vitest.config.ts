@@ -1,9 +1,11 @@
 import { defineConfig } from 'vitest/config'
 import path from 'node:path'
+import pkg from './package.json'
 
 // Tests unitarios e integración (jsdom). E2E (Playwright) y RLS (contra la base local) tienen
 // su propio runner y ⊥ se colectan acá: importan `@playwright/test` y revientan al colectarse.
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   test: {
     environment: 'jsdom',
     globals: true,
