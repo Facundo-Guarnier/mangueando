@@ -61,20 +61,18 @@ Los días que no completan un plazo quedan en la cuenta remunerada.
 
 ## Datos externos
 
-Todos son opcionales y editables. La app muestra la fecha de cada dato y funciona sin conexión con el último guardado.
+Solo la inflación y el dólar vienen de afuera. **Las tasas y los topes de cada alternativa se cargan a mano**, y arrancan con los valores del simulador original. Un tope vacío significa sin tope.
+
+Los datos externos son opcionales y editables. La app muestra la fecha de cada dato y funciona sin conexión con el último guardado.
 
 | Dato | Fuente | Detalle |
 |---|---|---|
 | Inflación esperada (valor inicial de la inflación) | BCRA, variable 29 | Mediana a 12 meses del relevamiento de expectativas. Es interanual: se pasa a 30 días |
 | Inflación del último mes (referencia) | BCRA, variable 27 | |
-| Tasa de plazo fijo promedio | BCRA, variable 12 | Depósitos a 30 días |
 | Dólar minorista | BCRA, variable 4 | Promedio vendedor |
-| Tasa y tope de cada cuenta | ArgentinaDatos, `/v1/finanzas/fci/otros/ultimo` | `tna` en fracción. **`tope: 0` significa sin tope** |
-| Tasa de plazo fijo por banco | ArgentinaDatos, `/v1/finanzas/tasas/plazoFijo` | `tnaClientes` y el detalle por plazo |
 
 - BCRA: `https://api.bcra.gob.ar/estadisticas/v4.0/monetarias`. Sin clave.
-- ArgentinaDatos: `https://api.argentinadatos.com`. Sin clave. Es de un tercero, sin garantía de servicio.
-- Las dos respondieron con `Access-Control-Allow-Origin: *` el 2026-12-24, y un `fetch` desde Chrome con la política de seguridad de `public/_headers` dio 200 en las dos.
+- Respondió con `Access-Control-Allow-Origin: *` el 2026-12-24, y un `fetch` desde Chrome con la política de seguridad de `public/_headers` dio 200.
 
 ## Reglas argentinas que afectan el modelo
 

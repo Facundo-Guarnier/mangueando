@@ -23,9 +23,7 @@ Previstas, ⊥ implementadas:
 - modulo: `src/guardado/` → `localStorage` versionado. Única puerta a datos usuario.
 - rutas: `/cuotas`, `/simulador`, `/supuestos`.
 - storage: `mangueando:v1` → `{ version, supuestos, simulador, cuotas, escenarios[] }`.
-- api: GET `https://api.bcra.gob.ar/estadisticas/v4.0/monetarias` → variables 4|12|27|29.
-- api: GET `https://api.argentinadatos.com/v1/finanzas/fci/otros/ultimo` → cuentas `{ fondo, tna, tope, fecha }`.
-- api: GET `https://api.argentinadatos.com/v1/finanzas/tasas/plazoFijo` → bancos.
+- api: GET `https://api.bcra.gob.ar/estadisticas/v4.0/monetarias` → variables 4|27|29. Solo inflación & dólar.
 
 ## §V INVARIANTS
 - V1: ∀ fórmula ∈ `src/motor/`. ⊥ cálculo en componente|hook.
@@ -36,7 +34,7 @@ Previstas, ⊥ implementadas:
 - V6: interés devengado no cobrable ⊥ cuenta para pagar cuotas.
 - V7: comparar tasas → efectiva 30 días. Anualizar → exponente 365/30 ∀ tasa, inflación incluida.
 - V8: dólar = variación mensual. Precio día `d` ⊥ depende del horizonte.
-- V9: dato externo → editable & con fecha. Valor manual ⊥ se pisa. Sin red → último guardado.
-- V10: ArgentinaDatos `tope: 0` = sin tope. ⊥ leer como tope cero.
+- V9: dato externo → editable & con fecha. Valor manual ⊥ se pisa. Sin red → último guardado. Tasas & topes: ⊥ externos, siempre a mano.
+- V10: tope de saldo vacío = sin tope. ⊥ leer como tope 0.
 - V11: préstamo ∈ «cuota o efectivo» → apagado por defecto & aviso de impago.
 - V12: `localStorage`|JSON importado → validar con Zod antes de usar. Inválido → avisar, ⊥ borrar.

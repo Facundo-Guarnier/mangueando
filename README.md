@@ -8,7 +8,7 @@ App para decidir qué hacer con tu plata en Argentina: si conviene pagar en cuot
 
 - **Cuota o efectivo**: compara el precio de contado contra las cuotas y dice qué conviene y por cuánto. Muestra la tasa escondida en el financiamiento, también cuando se anuncia «sin interés».
 - **Simulador de rendimientos y préstamos**: compara día a día cuenta remunerada, plazo fijo, plazo fijo UVA, dólar y préstamo, con aportes, inflación y riesgo de impago.
-- **Datos al día**: inflación y tasas precargadas desde fuentes públicas, siempre editables.
+- **Datos al día**: inflación y dólar precargados desde el Banco Central, siempre editables. Las tasas las cargás vos.
 - **Sin cuenta**: la configuración y los escenarios quedan en tu dispositivo.
 
 Es una herramienta de cálculo, no asesoramiento financiero.

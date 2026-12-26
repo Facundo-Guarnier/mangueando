@@ -10,7 +10,7 @@
 1. El simulador de inversiones que hoy es una página HTML suelta pasa a ser una app propia, sin perder funciones, valores de referencia ni pruebas.
 2. Se agrega «cuota o efectivo», que responde qué conviene y por cuánto según dónde quedaría la plata.
 3. Las dos herramientas comparten motor y supuestos (inflación, tasas, dólar).
-4. La inflación y las tasas se precargan desde fuentes públicas y siempre se pueden editar.
+4. La inflación y el dólar se precargan desde el BCRA y siempre se pueden editar. Las tasas se cargan a mano.
 5. No hay cuenta ni servidor: todo queda en el dispositivo.
 
 La teoría está en [docs/dominio.md](../docs/dominio.md) y [docs/calculos.md](../docs/calculos.md).
@@ -24,7 +24,7 @@ La teoría está en [docs/dominio.md](../docs/dominio.md) y [docs/calculos.md](.
 | D3 | El préstamo aparece en «cuota o efectivo», apagado y con aviso | Es la única alternativa con riesgo de no cobrar |
 | D4 | El dólar se carga como variación mensual | Reemplaza al precio final. Cambia resultados: ver [docs/calculos.md](../docs/calculos.md) |
 | D5 | Único campo opcional de «cuota o efectivo»: tope de saldo remunerado | Reintegros y cargos quedan para después |
-| D6 | Inflación y tasas se precargan de internet | Editables, con fecha y funcionando sin conexión |
+| D6 | Inflación y dólar se precargan del BCRA; las tasas y los topes se cargan a mano | Los precargados son editables, con fecha y funcionan sin conexión. Ajustada el 2026-12-26: antes también se precargaban las tasas |
 | D7 | La primera cuota se indica en días | 30 por defecto, con accesos rápidos: hoy, 30 y 45 |
 | D8 | Sin margen de empate | Siempre recomienda, y siempre dice por cuánto |
 | D9 | Netlify, instalable en el teléfono, fuera de los buscadores | Los escenarios pasan de un dispositivo a otro con un archivo |
@@ -41,7 +41,7 @@ Todo en `localStorage`, en una sola clave con versión, validado al leer:
 - **Supuestos** (compartidos): inflación, inflación en dólares, dólar de hoy y su variación, y por alternativa su tasa, tope, plazo y modalidad. Cada valor lleva su origen (inicial, fuente externa o escrito a mano) y su fecha.
 - **Simulador**: capital, aporte y su modo, duración, préstamo (sistema, destino, impago), vista y curvas visibles.
 - **Cuotas**: precio de contado, cantidad de cuotas, importe o total, días hasta la primera y alternativas activas.
-- **Escenarios**: nombre, herramienta, fecha y una copia de sus datos **con los supuestos incluidos**, para que un escenario guardado no cambie de resultado cuando se actualizan las tasas.
+- **Escenarios**: nombre, herramienta, fecha y una copia de sus datos **con los supuestos incluidos**, para que un escenario guardado no cambie de resultado cuando cambian los supuestos.
 
 ## 4. Backlog detallado
 
@@ -90,7 +90,7 @@ Todo en `localStorage`, en una sola clave con versión, validado al leer:
 
 | # | Requisito | Notas |
 |---|---|---|
-| DAT1 | Precarga desde BCRA y ArgentinaDatos | [D6] |
+| DAT1 | Precarga de inflación y dólar desde el BCRA | [D6] |
 | DAT2 | Un valor escrito a mano no se pisa; se ofrece el dato nuevo | |
 | DAT3 | Escenarios con nombre: guardar, abrir, renombrar y eliminar | |
 | DAT4 | Exportar e importar en JSON | [D9] |
@@ -129,9 +129,9 @@ En el catálogo de la app (`src/stories/`), con los componentes reales y los est
 |---|---|---|
 | O1 | [TÉCNICA] ¿Con qué se dibujan los gráficos? El registro de UI no trae ninguno. Candidato: Recharts, con menos puntos por curva (10 años son 3.650 días por 7 series) | SIM7 |
 | O2 | [TÉCNICA] ¿Los colores de las 7 series se regeneran bien con cada color del selector? El tema dinámico admite colores propios; falta comprobar que se distingan | SIM7, D10 |
-| O3 | [TÉCNICA] ¿Las dos API responden desde el sitio publicado, con su política de seguridad? Desde Chrome, en local y con esa política, las dos dieron 200. Falta repetirlo con el dominio real | DAT1 |
-| O4 | ¿Qué cuenta y qué banco se usan como valor inicial de cada tasa? Las fuentes traen 22 cuentas y 32 bancos | DAT1 |
-| O5 | ¿Con qué dominio se publica? | D9 |
+| O3 | [TÉCNICA] ¿La API del BCRA responde desde el sitio publicado, con su política de seguridad? Desde Chrome, en local y con esa política, dio 200. Falta repetirlo con el dominio real | DAT1 |
+| O4 | Resuelta el 2026-12-26: las tasas se cargan a mano, así que no hay cuenta ni banco por defecto | D6 |
+| O5 | ¿Con qué dominio se publica? Postergada el 2026-12-26: se decide al publicar | D9 |
 
 ## 9. Fuera de alcance ahora (futuro)
 
@@ -148,7 +148,7 @@ En el catálogo de la app (`src/stories/`), con los componentes reales y los est
 3. Guardado (DAT3, DAT4) y shell con las tres rutas.
 4. Cuota o efectivo (CUO1 a CUO8).
 5. Simulador (SIM1 a SIM8), después de resolver O1 y O2.
-6. Datos externos (DAT1, DAT2), después de resolver O4.
+6. Datos externos (DAT1, DAT2).
 7. App instalable y publicación, después de resolver O3 y O5.
 
 Cada paso baja a una tarea en GuarNote.
