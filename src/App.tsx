@@ -1,16 +1,31 @@
-import { SelectorTema } from '@/components/selector-tema'
+import { lazy } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { AvisoActualizacion } from '@/components/AvisoActualizacion'
+import { EstructuraApp } from '@/components/shell/EstructuraApp'
+import { Toaster } from '@/components/ui/sonner'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import { ProveedorApp } from '@/estado/ProveedorApp'
+import Cuotas from '@/paginas/Cuotas'
 
-/** Pantalla provisoria: las rutas y el shell llegan con el paso 3 de `plans/PRIMERA-VERSION-2026-12.md`. */
+// Cuotas es la inicial y va en el arranque. El simulador trae los gráficos, que pesan más que el resto de la app.
+const Simulador = lazy(() => import('@/paginas/Simulador'))
+const Supuestos = lazy(() => import('@/paginas/Supuestos'))
+
 export default function App() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center gap-4 bg-surface p-6 text-on-surface">
-      <h1 className="text-m3-headline-md">Mangueando</h1>
-      <p className="text-m3-body-lg text-on-surface-variant">
-        Cuota o efectivo, y cuánto rinde tu plata en cada alternativa. Todavía en construcción.
-      </p>
-      <div>
-        <SelectorTema />
-      </div>
-    </main>
+    <TooltipProvider>
+      <ProveedorApp>
+        <Routes>
+          <Route element={<EstructuraApp />}>
+            <Route path="/cuotas" element={<Cuotas />} />
+            <Route path="/simulador" element={<Simulador />} />
+            <Route path="/supuestos" element={<Supuestos />} />
+            <Route path="*" element={<Navigate to="/cuotas" replace />} />
+          </Route>
+        </Routes>
+      </ProveedorApp>
+      <Toaster />
+      <AvisoActualizacion />
+    </TooltipProvider>
   )
 }

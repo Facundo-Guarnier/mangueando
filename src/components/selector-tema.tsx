@@ -15,8 +15,8 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
 type SelectorTemaProps = Omit<React.ComponentProps<'div'>, 'children'> & {
   /**
-   * El botón es un `fab` fijo abajo a la derecha, por encima de la barra inferior si la hay. Va una sola
-   * vez, junto a la raíz de la app, y no en una pantalla que ya tenga su `fab`.
+   * El botón es un `fab` circular, fijo abajo a la derecha, por encima de la barra inferior si la hay. Va una sola
+   * vez (en `app-shell`, prop `flotante`), y no en una app cuyas pantallas ya tengan su `fab`.
    */
   flotante?: boolean
   /**
@@ -111,7 +111,14 @@ function SelectorTema({
             {flotante ? (
               <Fab
                 ref={boton}
-                color={abierto ? 'primary' : 'surface'}
+                color="surface"
+                // Circular, y no la forma del `fab`: es un control de la app, no la acción de la pantalla.
+                className={cn(
+                  'rounded-full border',
+                  abierto
+                    ? 'border-primary bg-primary text-on-primary'
+                    : 'border-outline-variant bg-surface-bright'
+                )}
                 icon={<Palette aria-hidden="true" />}
                 aria-label={t.abrir}
                 aria-haspopup={undefined}

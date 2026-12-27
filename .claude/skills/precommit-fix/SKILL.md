@@ -14,7 +14,8 @@ Protocolo para resolver bloqueos de commit ejecutando el hook y analizando el ou
 ## Mandatory Flow
 
 ### PASO 1 — Ejecución Inicial
-- Comando: `node scripts/run-lint-staged.mjs`
+- Comando: el que corre el hook del repo. Leerlo en `.husky/pre-commit` (o `.githooks/pre-commit`); la ruta del
+  script cambia entre repos. Sin hook, correr los scripts de lint, tipos y tests del `package.json`.
 - Capturar output exacto. Identificar paso fallido (lint-staged, tsc, vitest).
 
 ### PASO 2 — Análisis de Errores
@@ -28,7 +29,7 @@ Protocolo para resolver bloqueos de commit ejecutando el hook y analizando el ou
 4. **Tests**: `npx vitest run <archivo_test>` para ver fallo completo y corregir.
 
 ### PASO 4 — Verificación
-- Re-ejecutar: `node scripts/run-lint-staged.mjs`.
+- Re-ejecutar el mismo comando del PASO 1.
 
 ### PASO 5 — Ciclo / Escalamiento
 - Si falla → Repetir (max 3 ciclos).

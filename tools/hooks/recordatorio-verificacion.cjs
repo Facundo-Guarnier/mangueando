@@ -40,7 +40,7 @@ function indices(lineasJsonl) {
       if (EDICION.has(item.name) && RE_CODIGO.test(String(input.file_path || ''))) {
         ultimaEdicion = i
       }
-      if (item.name === 'Bash' && RE_VERIFICA.test(String(input.command || ''))) {
+      if ((item.name === 'Bash' || item.name === 'PowerShell') && RE_VERIFICA.test(String(input.command || ''))) {
         ultimaVerificacion = i
       }
     }

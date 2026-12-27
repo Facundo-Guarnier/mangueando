@@ -117,7 +117,7 @@ No se usan las curvas del simulador para descontar: incluyen los aportes, y en e
 |---|---|
 | Veredicto | Cuotas si `N < C`, contado si `N > C` |
 | Diferencia, en pesos de hoy | `│C − N│` |
-| Mejor alternativa | La activa con menor `N` |
+| Mejor alternativa | La de menor `N` entre las activas y «quieta», que compite siempre |
 | Tasa equivalente de la alternativa | La tasa implícita con `N` en lugar de `C` |
 | Lectura contra la inflación | `N_inflación = Σ A ÷ (1 + m)^(t_k ÷ 30)`, comparado con `C` |
 | Inflación de equilibrio | `i`: por encima, las cuotas le ganan a la inflación |

@@ -1,0 +1,17 @@
+{
+  "name": "Mangueando",
+  "short_name": "Mangueando",
+  "description": "Cuota o efectivo, y cuánto rinde tu plata en cada alternativa",
+  "lang": "es-AR",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4fbf9",
+  "theme_color": "#0e6965",
+  "icons": [
+    { "src": "/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

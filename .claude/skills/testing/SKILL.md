@@ -20,7 +20,8 @@ Stack: **Vitest + React Testing Library + jsdom** (unit e integración), **Playw
 
 ## Reglas
 
-- Los tests van en `tests/` (estructura centralizada), no junto al código de `src/`.
+- Dónde van los tests lo dice cada repo: mirar `include` y `exclude` de `vitest.config` (o `vite.config`) y
+  `testDir` de `playwright.config` antes de crear un archivo. Un test fuera de lo incluido no corre nunca.
 - Nombre de archivo `*.test.ts` o `*.test.tsx`. Nunca `.spec.ts`.
 - Se prueba comportamiento observable, nunca implementación interna.
 - Prohibido `getByTestId`, salvo excepción justificada en un comentario.
@@ -74,7 +75,8 @@ Obligatorio:
 3. Para código: testear solo lógica propia con ramas. Ignorar JSX de presentación, re-exports y wrappers
    triviales. Si una lógica privada con ramas no se puede probar, extraerla a un módulo puro, avisando
    antes al usuario.
-4. Correr `npx vitest run <archivo>`. Si falla por un test mal escrito, corregir el test. Si falla
+4. Correr `npx vitest run <archivo>` (con `--config` si ese test usa otra configuración) y confirmar que se
+   ejecutó. Si falla por un test mal escrito, corregir el test. Si falla
    porque hay un bug real, **no maquillar el test**: reportarlo como candidato a los errores de la
    tarea y registrarlo con `cavekit-spec` (modo `bug:`).
 5. Mutación opcional: romper una rama a mano y confirmar que el test falla.

@@ -5,4 +5,5 @@
 >
 >     - [YYYY-MM-DD] <contexto>: <aprendizaje>
 
-<!-- vacío — se llena a medida que avanza el proyecto -->
+- [2026-12-26] tests de pantallas: Simulador y Supuestos cargan diferido (recharts); la primera carga en Vitest tarda segundos → precargarlas en `beforeAll` y `testTimeout` mayor que el del `findBy*`.
+- [2026-12-26] ejemplo del dominio (885.000 vs 12 cuotas de 83.333): las lecturas se contradicen solo con la cuenta activa; con plazo fijo al 27% las dos dan cuotas.

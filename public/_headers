@@ -4,7 +4,7 @@
 # repos ya tienen `netlify.toml` con sus redirects y su cacheo; esto ⊥ los pisa y ⊥ hay que fusionar
 # nada a mano al instalarlo.
 #
-# `connect-src` nombra las dos fuentes de datos públicas de la app (docs/dominio.md, «Datos externos»).
+# `connect-src` nombra la única fuente de datos externa de la app (docs/dominio.md, «Datos externos»).
 # Sumar una fuente es sumarla acá: sin eso, en desarrollo anda y en producción no.
 #
 # 🔗 Que decir en cada cabecera y como verificarlo despues del deploy: `tools/headers/README.md`.
@@ -16,7 +16,7 @@
 # mano dejan de renderizar: medilo antes (en este repo eran 0). 🔗 `verificar-headers.mjs`.
 #
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.bcra.gob.ar https://api.argentinadatos.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.bcra.gob.ar; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
