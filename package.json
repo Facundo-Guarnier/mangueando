@@ -3,7 +3,7 @@
   "screenName": "Mangueando",
   "description": "Cuota o efectivo, y cuánto rinde tu plata en cada alternativa de inversión",
   "private": true,
-  "version": "0.0.0",
+  "version": "2026.12.27-b1",
   "gitURL": "https://github.com/Facundo-Guarnier/mangueando",
   "type": "module",
   "_scripts": "⚠️ Las guias mandan a correr `npm run verificar:edge`, `npm run test:pwa`, `npm run typecheck`… y este bloque tenia 3 scripts. La plantilla repartia las PIEZAS (tools/edge/, tools/pwa/, tools/scripts/) y ⊥ el comando que las corre: instalabas el verificador y el comando de la guia ⊥ existia. Cada linea de abajo corresponde a una pieza de tools/ — si ⊥ copiaste esa pieza, borra su linea. Lo verifica `tools/verificar-comandos.mjs` del hub.",
