@@ -198,7 +198,7 @@ jobs:
           CORRIDA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           echo "Resultados: $RESULTADOS"
-          estado=success; detalle='Secretos, versión, tests y CodeQL en verde'
+          estado=success; detalle='Secretos, versión y tests en verde (CodeQL solo informa)'
           # Falla cerrado: vacío o cualquier cosa que ⊥ sea «success» es rojo.
           [ -n "$RESULTADOS" ] || estado=failure
           for r in $RESULTADOS; do [ "$r" = success ] || estado=failure; done
