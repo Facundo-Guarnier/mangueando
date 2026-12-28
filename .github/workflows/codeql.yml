@@ -16,10 +16,10 @@
 name: CodeQL
 
 on:
-  # 💸 En el PR a `main`: un push a `dev` ⊥ corre nada (🔗 guarnold-hub/base-proyectos/docs/guides/ci-minutos.md).
+  # 💸 En el PR a `main` lo llama `update-metadata.yml` y tiene que terminar bien para mergear: un push a `dev` ⊥
+  # corre nada (🔗 guarnold-hub/base-proyectos/docs/guides/ci-minutos.md).
   # Sin `push: [main]`: el merge es el mismo arbol que ya paso por el PR.
-  pull_request:
-    branches: [main]
+  workflow_call:
   # 🔴 El `schedule` ⊥ es adorno, es la mitad del valor de la pieza. Las queries de CodeQL se
   # actualizan del lado de GitHub: codigo que hoy pasa limpio manana ⊥, SIN que nadie lo toque.
   # Sin corrida periodica, un repo que ⊥ recibe commits queda congelado en el veredicto del dia
@@ -37,8 +37,8 @@ on:
 jobs:
   analyze:
     name: Analisis CodeQL (javascript-typescript)
-    if: github.actor != 'dependabot[bot]'
-    runs-on: ubuntu-latest
+    # ⊥ ponerle un `if`: salteado contaría como aprobado. Quién lo corre lo decide el que llama.
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     # ⏱️ Un analisis de una SPA tipica corre en 3-6 min. El timeout ⊥ es paranoia: sin el, una
     # corrida colgada quema los 360 min de default — en repo privado, eso es factura.
     timeout-minutes: 20
@@ -47,9 +47,9 @@ jobs:
     # OBLIGATORIO: es lo que deja subir el SARIF a la pestana Security. Sin el, el analisis
     # corre entero y muere al publicar.
     permissions:
-      security-events: write   # ! para subir los resultados
-      contents: read           # leer el codigo del repo
-      actions: read            # requerido para leer metadatos de la corrida en repos privados
+      security-events: write # ! para subir los resultados
+      contents: read # leer el codigo del repo
+      actions: read # requerido para leer metadatos de la corrida en repos privados
 
     steps:
       - name: Checkout
@@ -104,4 +104,4 @@ jobs:
           #
           # El criterio VERIFICABLE para endurecer esta en el README §2. ⊥ es "cuando estemos
           # listos".
-          upload: always   # ⊥ falla: publica el SARIF y sale 0 pase lo que pase
+          upload: always # ⊥ falla: publica el SARIF y sale 0 pase lo que pase

@@ -10,7 +10,7 @@ Sistema de versionado por CI (GitHub Actions). **Cada PR a `main` genera una ver
 
 | Archivo | Ubicación en el repo del proyecto | Rol |
 |---|---|---|
-| `.github/workflows/update-metadata.yml` | `.github/workflows/` | En el PR a `main`: escanea secretos (gitleaks) y, si la rama tiene la misma versión que `main`, escribe `version` + `gitURL` en `package.json` y commitea en la rama. Un push a `dev` no corre nada (sin `[skip ci]`, ver abajo). |
+| `.github/workflows/update-metadata.yml` | `.github/workflows/` | Todo lo que corre en el PR a `main`: escanea secretos (gitleaks), integra `main` en la rama y, si la rama tiene la misma versión que `main`, escribe `version` + `gitURL` en `package.json` y commitea en la rama. Después corre los tests (`ci.yml`) y CodeQL (`codeql.yml`) y publica «Listo para main». Un push a `dev` no corre nada (sin `[skip ci]`, ver abajo). |
 | `.github/workflows/create-tag-on-merge.yml` | `.github/workflows/` | En `main`, al mergear el PR: crea el git tag con la versión de `package.json`. Si ese tag ya existe en otro commit, falla (ver §3). |
 | `package.json` | **raíz del repo** | Fuente de verdad de la versión. La app lee `version` de acá. |
 
@@ -37,7 +37,9 @@ No es semver. Es una versión-fecha legible que identifica de forma única cada 
 `dev` ──PR a `main`──►  update-metadata.yml
                           ├─ version = 2026.07.16-b31
                           ├─ gitURL  = URL del repo
-                          └─ commit "chore: update metadata ..." + push a la rama
+                          ├─ commit "chore: update metadata ..." + push a la rama
+                          ├─ tests + CodeQL
+                          └─ estado «Listo para main» (exigido por GitHub)
                                    │
                           merge a main (solo por PR desde dev,
                           que autoriza el owner)
@@ -47,20 +49,25 @@ main (merge del PR) ─────────►  create-tag-on-merge.yml
 ```
 
 El commit automático NO lleva `[skip ci]`: con un squash a `main` la marca queda en el cuerpo del commit, y GitHub y
-Netlify saltean todo lo de `main`, también el despliegue de la base. La versión sube una vez por pase: el paso «¿Sube la
-versión?» compara la rama con `main`, y un push con el PR abierto no la vuelve a subir.
+Netlify saltean todo lo de `main`, también el despliegue de la base. La versión sube una vez por pase: el paso «Integrar main y subir la
+versión» compara la rama con `main`, y un push con el PR abierto no la vuelve a subir.
 
-⚠️ Ese commit queda como cabeza del PR y GitHub le marca los checks en rojo con 0 segundos, porque un push con el
-`GITHUB_TOKEN` no dispara workflows. No es una falla y **no se re-ejecuta** (cancela la corrida buena y la paga de nuevo):
-vale la corrida del commit anterior.
+🔴 **Solo se mergea con «Listo para main» en verde**, y GitHub lo exige: es el único check requerido de `main`. Sale en
+verde si secretos, versión, tests y CodeQL terminaron bien sobre el commit que se va a mergear, que es el de
+versión. Un job en rojo, cancelado o salteado lo deja en rojo, y un PR de solo documentación también corre los tests.
 
-🔴 **No se mergea antes de que «Secretos y versión» termine en verde** (menos de un minuto). Antes, comprobar que la
-versión de `package.json` en el PR sea distinta de la de `main`. Si se mergea antes, `main` queda con código nuevo y la
-versión vieja: no hay tag ni APK nuevos y la PWA no avisa que hay actualización. «Create Tag on Main» queda en rojo para
-que se note, y se corrige en el siguiente PR de `dev` a `main`.
+GitHub exige además que la rama tenga lo último de `main`. El bot lo integra al empezar, así que lo que se prueba es
+exactamente lo que se mergea. Si `main` avanzó con el PR ya en verde, «Update branch» lo integra y vuelve a probar.
 
-Si a `main` entró un PR desde otra rama, `main` queda con una versión que `dev` no tiene. El job lo detecta y falla:
-se integra con `git merge origin/main` en `dev`.
+⚠️ Por el push del bot GitHub crea además una corrida sin jobs, que pide aprobación y termina en rojo. No es una falla
+y no hay que aprobarla ni re-ejecutarla: vale «Listo para main».
+
+Para reintentar se re-ejecuta la corrida del **último** push: una vieja falla a propósito. Un PR abierto contra otra rama
+y pasado después a `main` no dispara nada: se cierra y se reabre.
+
+Un PR de Dependabot nunca recibe ese estado y queda bloqueado a propósito: sus cambios se integran por `dev`.
+
+Si `main` no se integra sola (conflicto), el job falla: se hace `git merge origin/main` en `dev`, se resuelve y se pushea.
 
 > El flujo estándar es `main` + `dev`, sin feature branches (ver `AGENTS.md` › «Git y "listo"»). El workflow
 > `update-metadata.yml` corre en el PR a `main`, desde la rama que sea: un push suelto no gasta minutos.
