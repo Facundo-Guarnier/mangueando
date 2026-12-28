@@ -54,6 +54,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # el paso final compara el merge de prueba del PR con `main`
 
       - name: Inicializar CodeQL
         uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
@@ -80,28 +82,140 @@ jobs:
       # inyecte una dependencia en build time ⊥ lo ve nadie aca — eso es SCA, otra herramienta.
 
       - name: Analizar
+        id: analizar
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: '/language:javascript-typescript'
 
-          # ┌────────────────────────────────────────────────────────────────────────────────┐
-          # │ 🔴 MODO REPORTE — ESTA ES LA LINEA QUE SE CAMBIA PARA ENDURECER                │
-          # │                                                                                │
-          # │   hoy:      upload-database / severidad → NO falla el build (linea de abajo)   │
-          # │   endurecer: BORRAR la linea `# ⊥ falla` y poner:                              │
-          # │                                                                                │
-          # │       fail-on-severity: error                                                  │
-          # │                                                                                │
-          # │   (nombre del input ! confirmarse contra la doc de la version pineada antes    │
-          # │    de activarlo — cambio entre majors de la action)                            │
-          # └────────────────────────────────────────────────────────────────────────────────┘
-          #
-          # ⚠️ Arranca en reporte a proposito: un gate que grita el primer dia se desactiva el
-          # segundo. Y el costo ⊥ es solo que lo apaguen — es que el PRIMER PR hereda entero el
-          # backlog historico, con hallazgos que ⊥ son suyos. Es exactamente el caso medido del
-          # `react-doctor` con `--fail-on error` que ⊥ corrio en 3 meses y guardaba 9 errores.
-          # 🔗 code-review-automatizado.md §2b
-          #
-          # El criterio VERIFICABLE para endurecer esta en el README §2. ⊥ es "cuando estemos
-          # listos".
-          upload: always # ⊥ falla: publica el SARIF y sale 0 pase lo que pase
+          # Sale 0 aunque haya hallazgos: quien frena es el paso de abajo, que mira la severidad y lo que toca el PR.
+          upload: always
+
+      # 🔴 En el PR, una alerta NUEVA de seguridad `high` o `critical` deja el job en rojo y frena el merge. En
+      # `schedule` ⊥ corre: ahí solo se publica.
+      #   - «Nueva» = la encontró el análisis de ESTE commit y alguna línea de su recorrido cae en un archivo que el
+      #     PR cambia contra `main`. En un PR CodeQL suele analizar solo el diff; cuando analiza todo (PR grande),
+      #     ese filtro deja afuera las alertas viejas de archivos que el PR ⊥ toca. «Ya está en `dev`» ⊥ la hace vieja.
+      #   - Una alerta descartada en GitHub (Security → Code scanning, con motivo) ⊥ frena: después de descartarla,
+      #     re-ejecutar los jobs fallidos.
+      #   - Falla cerrado: error de API, análisis que ⊥ aparece o respuesta rara = rojo.
+      # ¿Por qué ⊥ un ruleset de «code scanning results»? El commit final lo pushea el bot y ⊥ recibe análisis propio.
+      - name: Frenar si hay alertas nuevas high o critical
+        if: github.event_name == 'pull_request'
+        shell: node {0}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SARIF_ID: ${{ steps.analizar.outputs.sarif-id }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          const { execFileSync } = require('node:child_process')
+          const { GITHUB_API_URL: API, GITHUB_REPOSITORY: REPO, GITHUB_SERVER_URL: WEB, GITHUB_SHA: SHA } = process.env
+          const { GH_TOKEN, SARIF_ID, PR } = process.env
+          const PAUSA = Number(process.env.PAUSA_MS || 10000)
+          const dormir = () => new Promise((listo) => setTimeout(listo, PAUSA))
+          const git = (...a) => execFileSync('git', a, { encoding: 'utf8', maxBuffer: 1e8 })
+          const exigir = (ok, que) => {
+            if (!ok) throw new Error(que)
+          }
+
+          async function pedir(ruta, accept = 'application/vnd.github+json') {
+            for (let intento = 1; ; intento++) {
+              let error
+              try {
+                const headers = { Authorization: `Bearer ${GH_TOKEN}`, Accept: accept, 'User-Agent': 'ci' }
+                const r = await fetch(`${API}/repos/${REPO}/${ruta}`, { headers, signal: AbortSignal.timeout(60000) })
+                if (r.ok) return await r.json()
+                error = `HTTP ${r.status}`
+              } catch (e) {
+                error = e.message
+              }
+              exigir(intento < 4, `la API falló en ${ruta}: ${error}`)
+              await dormir()
+            }
+          }
+
+          // El análisis recién subido puede tardar en listarse.
+          async function analisisDeEstaCorrida() {
+            for (let intento = 1; intento <= 30; intento++) {
+              const lista = await pedir(`code-scanning/analyses?sarif_id=${encodeURIComponent(SARIF_ID)}`)
+              exigir(Array.isArray(lista), 'respuesta rara al listar los análisis')
+              if (lista.length) return lista
+              await dormir()
+            }
+            throw new Error(`el análisis del SARIF ${SARIF_ID} ⊥ apareció`)
+          }
+
+          // Todos los archivos por los que pasa un hallazgo: dónde salta, lo relacionado y el recorrido del dato.
+          function archivosDe(run, hallazgo) {
+            const pasos = (hallazgo.codeFlows || []).flatMap((c) => c.threadFlows || []).flatMap((t) => t.locations || [])
+            const sitios = [...(hallazgo.locations || []), ...(hallazgo.relatedLocations || []), ...pasos.map((p) => p.location)]
+            return sitios.map((s) => {
+              const a = s?.physicalLocation?.artifactLocation
+              const uri = a?.uri ?? run.artifacts?.[a?.index]?.location?.uri
+              return uri === undefined ? undefined : decodeURIComponent(uri)
+            })
+          }
+
+          async function main() {
+            exigir(SARIF_ID && PR && SHA && GH_TOKEN, 'falta el sarif-id, el número de PR, el commit o el token')
+            exigir(git('rev-parse', 'HEAD').trim() === SHA, 'el checkout ⊥ es el commit analizado')
+            git('rev-parse', '--verify', '-q', 'HEAD^2') // el merge de prueba: HEAD^1 es `main`
+            const cambiados = new Set(git('diff', '--name-only', '--no-renames', '-z', 'HEAD^1', 'HEAD').split('\0').filter(Boolean))
+            exigir(cambiados.size > 0, 'el diff contra main salió vacío')
+
+            const ref = `refs/pull/${PR}/merge`
+            const frenan = []
+            for (const analisis of await analisisDeEstaCorrida()) {
+              exigir(analisis.ref === ref && analisis.commit_sha === SHA, `el análisis es de ${analisis.ref} ${analisis.commit_sha}, ⊥ de ${ref} ${SHA}`)
+              exigir(!analisis.error, `el análisis terminó con error: ${analisis.error}`)
+              if (analisis.warning) console.log(`::warning::${analisis.warning}`)
+              const sarif = await pedir(`code-scanning/analyses/${analisis.id}`, 'application/sarif+json')
+              exigir(sarif.runs?.length && sarif.runs.every((r) => Array.isArray(r.results)), 'SARIF sin resultados legibles')
+              const total = sarif.runs.reduce((n, r) => n + r.results.length, 0)
+              exigir(total === analisis.results_count, `el SARIF trae ${total} hallazgos y el análisis dice ${analisis.results_count}`)
+
+              for (const run of sarif.runs) {
+                const reglas = [run.tool?.driver, ...(run.tool?.extensions || [])].flatMap((c) => c?.rules || [])
+                for (const hallazgo of run.results) {
+                  const id = hallazgo.ruleId ?? hallazgo.rule?.id
+                  const regla = reglas.find((r) => r.id === id)
+                  exigir(regla, `hallazgo de una regla desconocida: ${id}`)
+                  const puntaje = regla.properties?.['security-severity']
+                  if (puntaje === undefined) continue // ⊥ es de seguridad
+                  exigir(Number.isFinite(Number(puntaje)), `severidad ilegible en ${id}: ${puntaje}`)
+                  if (Number(puntaje) < 7) continue // high desde 7.0, critical desde 9.0
+
+                  const sitio = hallazgo.locations?.[0]?.physicalLocation
+                  const donde = `${sitio?.artifactLocation?.uri ?? '?'}:${sitio?.region?.startLine ?? '?'}`
+                  const n = hallazgo.properties?.['github/alertNumber']
+                  const nivel = Number(puntaje) >= 9 ? 'critical' : 'high'
+                  const texto = `${nivel} ${id} en ${donde} ${n ? `${WEB}/${REPO}/security/code-scanning/${n}` : '(sin número de alerta)'}`
+                  const archivos = archivosDe(run, hallazgo)
+                  // Sin ubicación legible ⊥ se puede descartar: cuenta como del PR.
+                  if (archivos.length && archivos.every((a) => a !== undefined && !cambiados.has(a))) {
+                    console.log(`Vieja, en archivos que el PR ⊥ toca: ${texto}`)
+                    continue
+                  }
+                  if (n) {
+                    const alerta = await pedir(`code-scanning/alerts/${n}`)
+                    exigir(alerta.number === n, `respuesta rara al leer la alerta ${n}`)
+                    if (alerta.state === 'dismissed' || alerta.dismissed_at) {
+                      console.log(`Descartada en GitHub: ${texto}`)
+                      continue
+                    }
+                  }
+                  frenan.push(texto)
+                }
+              }
+            }
+
+            if (frenan.length) {
+              for (const texto of frenan) console.log(`::error::${texto}`)
+              console.log(`${frenan.length} alerta(s) nueva(s) high o critical: corregirlas, o descartarlas en GitHub con motivo.`)
+              process.exitCode = 1
+            } else console.log('Sin alertas nuevas high o critical.')
+          }
+
+          main().catch((e) => {
+            console.log(`::error::No se pudo comprobar las alertas de CodeQL: ${e.message}`)
+            process.exitCode = 1
+          })

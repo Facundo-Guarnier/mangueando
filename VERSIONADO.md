@@ -59,7 +59,9 @@ versión. Un job en rojo, cancelado o salteado lo deja en rojo, y un PR de solo 
 GitHub exige además que la rama tenga lo último de `main`. El bot lo integra al empezar, así que lo que se prueba es
 exactamente lo que se mergea. Si `main` avanzó con el PR ya en verde, «Update branch» lo integra y vuelve a probar.
 
-⚠️ De CodeQL cuenta que el análisis termine, no lo que encuentre: hoy solo informa. Las alertas se miran en *Security → Code scanning*.
+⚠️ CodeQL frena el merge si el PR trae una alerta **nueva** de seguridad `high` o `critical` en los archivos que cambia; las
+viejas y las menores solo informan. Una falsa se descarta en *Security → Code scanning*, con motivo, y se re-ejecutan los
+jobs fallidos.
 
 ⚠️ Por el push del bot GitHub crea además una corrida sin jobs, que pide aprobación y termina en rojo. No es una falla
 y no hay que aprobarla ni re-ejecutarla: vale «Listo para main».
