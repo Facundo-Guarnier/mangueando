@@ -1,0 +1,55 @@
+# Dependabot — actualizaciones MENSUALES, agrupadas, con cooldown.
+#
+# Por que cambio: con `open-pull-requests-limit: 0` las actions quedaban congeladas (checkout@v3 durante
+# meses) y los parches de seguridad de rutina no llegaban. Ahora: un PR por ecosistema y mes, no uno
+# por paquete. `cooldown` espera 7 dias antes de proponer una version nueva: si la version sale
+# comprometida, la ventana la descubre el registro antes de que llegue un PR.
+#
+# La rama por defecto del repo es `dev` (Settings -> Branches) y por eso NO hay `target-branch`:
+#   - Los PRs de seguridad van siempre a la rama por defecto y GitHub no deja cambiarlo. Con `main`
+#     por defecto caian en `main`, de a uno por paquete, cada uno con su preview de Netlify.
+#   - Una entrada con `target-branch` deja de aplicar a los PRs de seguridad: el grupo `seguridad`
+#     no hacia nada. Sin `target-branch`, rutina y seguridad se agrupan en la misma entrada.
+#   - Netlify solo arma previews de los PRs contra la rama de produccion (`main`): un PR de
+#     Dependabot contra `dev` no gasta builds.
+# Resultado: como mucho un PR de rutina y uno de seguridad por ecosistema, todos contra `dev`.
+# Se integran en `dev` y llegan a `main` en el PR del owner (ver `guarnold-hub/base-proyectos/docs/guides/ci-minutos.md`, guía del hub).
+# Si el repo todavia tiene `main` por defecto: `gh repo edit --default-branch dev`.
+#
+# npm ignora los saltos MAYORES en las actualizaciones de rutina: un PR mensual con React, Tailwind y
+# TypeScript saltando de version a la vez no se puede verificar (PR #63, cerrado). Un salto mayor se
+# hace a mano, de a uno. `ignore` no afecta a los PRs de seguridad.
+version: 2
+updates:
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'monthly'
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+    groups:
+      rutina:
+        applies-to: 'version-updates'
+        patterns: ['*']
+      seguridad:
+        applies-to: 'security-updates'
+        patterns: ['*']
+
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'monthly'
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    groups:
+      rutina:
+        applies-to: 'version-updates'
+        patterns: ['*']
+      seguridad:
+        applies-to: 'security-updates'
+        patterns: ['*']

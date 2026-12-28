@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { conSigno, formatearPesos, formatearPorcentaje, leerNumero } from '@/lib/numeros'
+import {
+  agruparAlEscribir,
+  conSigno,
+  formatearPesos,
+  formatearPorcentaje,
+  leerNumero,
+} from '@/lib/numeros'
 
 const S = '\u00a0'
 
@@ -46,4 +52,54 @@ describe('formatos', () => {
     expect(conSigno(formatearPorcentaje(0.05), 1)).toBe('+5%')
     expect(conSigno(formatearPorcentaje(-0.05), -1)).toBe('−5%')
   })
+})
+
+/** Aplica teclas sobre `1.4|50` (la barra es el cursor); `<` borra para atrás. */
+function teclear(inicio: string, teclas: string): string {
+  const [antes, despues] = inicio.split('|')
+  let cursor = antes.length
+  let texto = antes + despues
+  for (const t of teclas) {
+    const borra = t === '<'
+    const izquierda = texto.slice(0, borra ? Math.max(0, cursor - 1) : cursor) + (borra ? '' : t)
+    const r = agruparAlEscribir(izquierda + texto.slice(cursor), texto, izquierda.length)
+    texto = r.texto
+    cursor = r.cursor
+  }
+  return `${texto.slice(0, cursor)}|${texto.slice(cursor)}`
+}
+
+describe('agruparAlEscribir', () => {
+  it.each([
+    ['|', '100000', '100.000|'],
+    ['|', '1234567', '1.234.567|'],
+    ['|', '100.000', '100.000|'],
+    ['|', '1.000.000', '1.000.000|'],
+    ['|', '1234.5', '1.234,5|'],
+    ['|', '1234,56', '1.234,56|'],
+    ['|', '0,500', '0,500|'],
+    ['|', '-1500', '-1.500|'],
+    ['|', '12,5,', '12,5|'],
+    // Editar en el medio
+    ['100.000|', '<', '10.000|'],
+    ['1.450|', '<', '145|'],
+    ['1|.450', '2', '12|.450'],
+    ['100.|000', '<', '100|.000'],
+    ['100.|000', '<<', '10|.000'],
+    ['1.2|34,5', '9', '12.9|34,5'],
+    ['1|.000.000', '<2', '2|.000.000'],
+    ['1,000|5', '<', '1,00|5'],
+  ])('«%s» + «%s» → «%s»', (inicio, teclas, final) => expect(teclear(inicio, teclas)).toBe(final))
+
+  it.each([
+    ['885000', '885.000'],
+    ['1,234.56', '1.234,56'],
+    ['$ 1.450', '1.450'],
+    ['abc', 'abc'],
+  ])('pegar «%s» → «%s»', (pegado, texto) =>
+    expect(agruparAlEscribir(pegado, '', pegado.length)).toEqual({ texto, cursor: texto.length })
+  )
+
+  it('pegar cifras en el medio no las vuelve decimales', () =>
+    expect(agruparAlEscribir('1.49950', '1.450', 5).texto).toBe('149.950'))
 })
