@@ -80,3 +80,58 @@ export function leerNumero(texto: string, tipo: TipoNumero): number | null {
   const n = Number(normal)
   return Number.isFinite(n) ? sinMenosCero(negativo ? -n : n) : null
 }
+
+const contarSinPuntos = (texto: string): number => texto.replaceAll('.', '').length
+
+/**
+ * Pone los puntos de miles mientras se escribe un monto. `cursor` es dónde quedó el cursor en `nuevo`, y vuelve corrido
+ * para seguir al lado de la misma cifra. Lo que no parece un número queda como está, para que el campo marque el error.
+ *
+ * Los puntos de `anterior` los puso esta función: borrar una cifra de `1.450` deja `145`, no `1,45`. Un punto recién
+ * escrito es la coma decimal, salvo que lo sigan tres cifras (`100.000` tecleado con su punto).
+ */
+export function agruparAlEscribir(
+  nuevo: string,
+  anterior: string,
+  cursor: number
+): { texto: string; cursor: number } {
+  const igual = { texto: nuevo, cursor }
+  const tope = Math.min(nuevo.length, anterior.length)
+  let inicio = 0
+  while (inicio < tope && nuevo[inicio] === anterior[inicio]) inicio++
+  let fin = 0
+  while (fin < tope - inicio && nuevo.at(-1 - fin) === anterior.at(-1 - fin)) fin++
+  const agregado = nuevo.slice(inicio, nuevo.length - fin)
+
+  if (agregado.length > 1 && /[.,]/.test(agregado)) {
+    // Pegado con sus propios separadores: se lee entero, con las mismas reglas que al calcular.
+    const n = leerNumero(nuevo, 'pesos')
+    if (n === null) return igual
+    const texto = escribirNumero(n, 'pesos')
+    return { texto, cursor: texto.length }
+  }
+
+  let marcado = nuevo
+  if (agregado === '.' || agregado === ',') {
+    const yaTiene = anterior.includes(',')
+    marcado = nuevo.slice(0, inicio) + (yaTiene ? '' : ',') + nuevo.slice(inicio + 1)
+    if (yaTiene) cursor -= 1
+  }
+  const antes = contarSinPuntos(marcado.slice(0, cursor))
+  let limpio = marcado.replaceAll('.', '')
+  let corrido = antes
+  if (agregado !== '' && /^[1-9]\d*,\d{3}$/.test(limpio)) {
+    if (antes > limpio.indexOf(',')) corrido -= 1
+    limpio = limpio.replace(',', '')
+  }
+  const partes = /^(-?)(\d*)(,\d*)?$/.exec(limpio)
+  if (!partes) return igual
+  const [, signo, enteros, decimales = ''] = partes
+  // Con un cero adelante (`1.000` sin su `1`) agrupar cambiaría lo que se lee: `0.100` es un decimal.
+  const agrupados = /^0\d/.test(enteros) ? enteros : enteros.replace(/\B(?=(\d{3})+$)/g, '.')
+  const texto = signo + agrupados + decimales
+
+  let posicion = 0
+  for (let vistos = 0; vistos < corrido; posicion++) if (texto[posicion] !== '.') vistos++
+  return { texto, cursor: posicion }
+}

@@ -1,6 +1,6 @@
 import type { Datos } from './esquema'
 
-/** Con lo que arranca la app: los valores del simulador original. */
+/** Con lo que arranca la app: los valores del simulador original, salvo el capital. */
 export const DATOS_INICIALES: Datos = {
   version: 1,
   supuestos: {
@@ -21,7 +21,8 @@ export const DATOS_INICIALES: Datos = {
   tasasComo: 'tna',
   simulador: {
     entrada: {
-      capital: 100,
+      // El original usa $100: en dólares son centavos y todo se ve como 0,07.
+      capital: 100_000,
       dias: 90,
       aporte: 0,
       aporteConInflacion: false,

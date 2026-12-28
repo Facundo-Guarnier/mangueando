@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react'
+import { useLayoutEffect, useState, type ReactNode } from 'react'
 import { Campo } from '@/components/campo'
-import { escribirNumero, leerNumero, type TipoNumero } from '@/lib/numeros'
+import { agruparAlEscribir, escribirNumero, leerNumero, type TipoNumero } from '@/lib/numeros'
 
 export interface CampoNumeroProps {
   etiqueta: ReactNode
@@ -21,7 +21,7 @@ const iguales = (a: number | null, b: number | null) =>
 
 /**
  * Un número que se escribe con coma o con punto. Mientras lo escrito no sea válido lo marca y no avisa a nadie: los
- * resultados siguen con el último valor bueno, y el error dice cuál es.
+ * resultados siguen con el último valor bueno, y el error dice cuál es. Los montos llevan el punto de miles al escribir.
  */
 export function CampoNumero({
   etiqueta,
@@ -37,6 +37,13 @@ export function CampoNumero({
   const escribir = (v: number | null) => (v === null ? '' : escribirNumero(v * escala, tipo))
   const [texto, setTexto] = useState(() => escribir(valor))
   const [propio, setPropio] = useState(valor)
+  const [cursor, setCursor] = useState<{ campo: HTMLInputElement; posicion: number } | null>(null)
+
+  // Al cambiarle el texto a un campo, el navegador manda el cursor al final.
+  useLayoutEffect(() => {
+    if (cursor && document.activeElement === cursor.campo)
+      cursor.campo.setSelectionRange(cursor.posicion, cursor.posicion)
+  }, [cursor])
 
   // Cambió desde afuera (otro control, un escenario, el BCRA): se muestra lo nuevo.
   if (!iguales(valor, propio)) {
@@ -73,7 +80,13 @@ export function CampoNumero({
         error ? (valor === null ? error : `${error} Se calcula con ${escribir(valor)}.`) : undefined
       }
       onChange={(e) => {
-        const t = e.target.value
+        const campo = e.target
+        let t = campo.value
+        if (tipo !== 'porcentaje') {
+          const agrupado = agruparAlEscribir(t, texto, campo.selectionStart ?? t.length)
+          t = agrupado.texto
+          setCursor({ campo, posicion: agrupado.cursor })
+        }
         setTexto(t)
         const r = revisar(t)
         if (r === 'vacio') {

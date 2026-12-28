@@ -148,8 +148,8 @@ describe('Simulador', () => {
   it('muestra el valor de referencia del plazo fijo y oculta una curva', async () => {
     montar('/simulador')
     const tarjeta = await screen.findByRole('button', { name: /^Plazo fijo\s*\$/ }, CON_CARGA)
-    const esperado = 100 * (1 + (0.27 * 30) / 365) ** 3
-    expect(tarjeta.textContent).toContain(esperado.toFixed(2).replace('.', ','))
+    const esperado = 100_000 * (1 + (0.27 * 30) / 365) ** 3
+    expect(tarjeta.textContent).toContain(`$\u00a0${Math.round(esperado).toLocaleString('es-AR')}`)
     await userEvent.click(tarjeta)
     expect(tarjeta).toHaveAttribute('aria-pressed', 'false')
     expect(guardado().simulador.ocultas).toEqual(['plazo_fijo'])
