@@ -56,8 +56,9 @@ describe('formatos', () => {
 
 /** Aplica teclas sobre `1.4|50` (la barra es el cursor); `<` borra para atrás. */
 function teclear(inicio: string, teclas: string): string {
-  let cursor = inicio.indexOf('|')
-  let texto = inicio.replace('|', '')
+  const [antes, despues] = inicio.split('|')
+  let cursor = antes.length
+  let texto = antes + despues
   for (const t of teclas) {
     const borra = t === '<'
     const izquierda = texto.slice(0, borra ? Math.max(0, cursor - 1) : cursor) + (borra ? '' : t)
