@@ -16,6 +16,7 @@
  *
  * Deps: @eslint/js globals typescript-eslint eslint-config-prettier
  *       eslint-plugin-react-hooks eslint-plugin-react-refresh eslint-plugin-jsx-a11y
+ *       eslint-plugin-sonarjs
  */
 import js from '@eslint/js'
 import globals from 'globals'
@@ -24,6 +25,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 import eslintConfigPrettier from 'eslint-config-prettier'
 import jsxA11y from 'eslint-plugin-jsx-a11y'
+import sonarjs from 'eslint-plugin-sonarjs'
 
 /**
  * Regla local: prohíbe aserciones que ⊥ verifican nada.
@@ -111,7 +113,10 @@ const localPlugin = {
  * preset, no un valor a normalizar.
  */
 function aWarning(reglas) {
-  const apagada = (valor) => valor === 'off' || valor === 0 || (Array.isArray(valor) && (valor[0] === 'off' || valor[0] === 0))
+  const apagada = (valor) =>
+    valor === 'off' ||
+    valor === 0 ||
+    (Array.isArray(valor) && (valor[0] === 'off' || valor[0] === 0))
 
   return Object.fromEntries(
     Object.entries(reglas).map(([nombre, valor]) => [
@@ -119,6 +124,38 @@ function aWarning(reglas) {
       apagada(valor) ? valor : Array.isArray(valor) ? ['warn', ...valor.slice(1)] : 'warn',
     ])
   )
+}
+
+/**
+ * Las reglas de SonarQube para JS/TS, corriendo en el lint: gratis, sin tope de líneas, en la PC antes del
+ * commit y en el PR a `main`. Reemplazan al análisis de SonarCloud, cuyo plan gratis admite 50 mil líneas
+ * privadas en toda la cuenta.
+ *
+ * Quedan en ERROR las que señalan un bug o un riesgo: expresiones regulares que se cuelgan con una entrada
+ * larga, claves escritas en el código, condiciones que nunca cambian, comandos armados con texto ajeno.
+ * Se apagan las de abajo, medidas en el piloto (2026-12-28): 174 avisos y ningún bug entre ellos.
+ *
+ * ⚠️ Las que necesitan tipos (`null-dereference`, `deprecation`…) ⊥ dicen nada acá: este lint corre sin
+ * tipos porque duplica el tiempo, y de `null` ya se ocupa `tsc`.
+ */
+const SONAR_APAGADAS = [
+  // Estilo y tamaño: opinables, y empujan a partir código que se entiende.
+  'cognitive-complexity',
+  'no-nested-conditional',
+  'no-nested-functions',
+  'no-nested-template-literals',
+  'no-nested-assignment',
+  'regex-complexity',
+  'void-use',
+  // Marca la palabra «TODO» en español.
+  'todo-tag',
+  // Marca las listas de redes privadas que se usan justamente para bloquearlas.
+  'no-hardcoded-ip',
+]
+
+const reglasSonar = {
+  ...sonarjs.configs.recommended.rules,
+  ...Object.fromEntries(SONAR_APAGADAS.map((regla) => [`sonarjs/${regla}`, 'off'])),
 }
 
 export default tseslint.config(
@@ -204,6 +241,14 @@ export default tseslint.config(
       ...aWarning(jsxA11y.flatConfigs.recommended.rules),
     },
   },
+  // Reglas de SonarQube: ver `SONAR_APAGADAS`. Sin los tests: ahí dieron 100 errores y ningún bug (`http://`
+  // de mentira, expresiones regulares sobre textos propios).
+  {
+    files: ['**/*.{ts,tsx}'],
+    ignores: ['tests/**', '**/__tests__/**', '**/*.{test,spec}.{ts,tsx}', '**/*.d.ts'],
+    plugins: { sonarjs },
+    rules: reglasSonar,
+  },
   /**
    * 🔴 La notación interna de la metodología (`⊥` = no, `∴` = por lo tanto) **⊥ puede llegar a un
    * texto que ve el usuario**. Es cómoda en comentarios y docs, y se filtra sola: quien escribe
@@ -225,17 +270,24 @@ export default tseslint.config(
    */
   {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/stories/**', 'src/**/__tests__/**', 'src/**/*.test.{ts,tsx}', 'src/**/*.spec.{ts,tsx}'],
+    ignores: [
+      'src/stories/**',
+      'src/**/__tests__/**',
+      'src/**/*.test.{ts,tsx}',
+      'src/**/*.spec.{ts,tsx}',
+    ],
     rules: {
       'no-restricted-syntax': [
         'error',
-        ...['Literal[value=/[⊥∴]/]', 'TemplateElement[value.raw=/[⊥∴]/]', 'JSXText[value=/[⊥∴]/]'].map(
-          (selector) => ({
-            selector,
-            message:
-              'Notación interna (⊥ ∴) en un texto que puede ver el usuario. Escribilo en español llano.',
-          })
-        ),
+        ...[
+          'Literal[value=/[⊥∴]/]',
+          'TemplateElement[value.raw=/[⊥∴]/]',
+          'JSXText[value=/[⊥∴]/]',
+        ].map((selector) => ({
+          selector,
+          message:
+            'Notación interna (⊥ ∴) en un texto que puede ver el usuario. Escribilo en español llano.',
+        })),
       ],
     },
   },

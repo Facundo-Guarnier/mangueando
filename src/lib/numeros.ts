@@ -83,6 +83,10 @@ export function leerNumero(texto: string, tipo: TipoNumero): number | null {
 
 const contarSinPuntos = (texto: string): number => texto.replaceAll('.', '').length
 
+/** `1234567` → `1.234.567`. Sin expresión regular: la que mira hasta el final tarda de más con muchas cifras. */
+const conPuntosDeMiles = (cifras: string): string =>
+  Array.from(cifras, (c, i) => (i > 0 && (cifras.length - i) % 3 === 0 ? `.${c}` : c)).join('')
+
 /**
  * Pone los puntos de miles mientras se escribe un monto. `cursor` es dónde quedó el cursor en `nuevo`, y vuelve corrido
  * para seguir al lado de la misma cifra. Lo que no parece un número queda como está, para que el campo marque el error.
@@ -128,10 +132,14 @@ export function agruparAlEscribir(
   if (!partes) return igual
   const [, signo, enteros, decimales = ''] = partes
   // Con un cero adelante (`1.000` sin su `1`) agrupar cambiaría lo que se lee: `0.100` es un decimal.
-  const agrupados = /^0\d/.test(enteros) ? enteros : enteros.replace(/\B(?=(\d{3})+$)/g, '.')
+  const agrupados = /^0\d/.test(enteros) ? enteros : conPuntosDeMiles(enteros)
   const texto = signo + agrupados + decimales
 
   let posicion = 0
-  for (let vistos = 0; vistos < corrido; posicion++) if (texto[posicion] !== '.') vistos++
+  let vistos = 0
+  while (vistos < corrido) {
+    if (texto[posicion] !== '.') vistos++
+    posicion++
+  }
   return { texto, cursor: posicion }
 }

@@ -10,6 +10,8 @@ import { arrancarPreview, entornoSupabaseLocal } from './servidor'
  * dio verde sobre el build anterior.
  */
 export default async function globalSetup() {
+  // Falsa alarma: el comando es fijo y corre en la PC o el CI, donde `npm` se resuelve por el PATH a propósito.
+  // eslint-disable-next-line sonarjs/no-os-command-from-path
   execSync('npm run build', {
     stdio: 'inherit',
     env: { ...process.env, ...entornoSupabaseLocal() },

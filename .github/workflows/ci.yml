@@ -1,12 +1,17 @@
 name: CI
 
-# 💸 Un push a `dev` ⊥ corre NADA: todo va en el PR a `main`. Abrirlo al final, con todo listo y probado en
-# local, porque cada push con el PR abierto vuelve a correr todo.
+# Los tests del PR a `main`. Lo llama `update-metadata.yml`, siempre y entero, también con cambios solo de docs:
+# a `main` ⊥ entra nada sin los tests en verde (regla del owner).
+# 💸 Un push a `dev` ⊥ corre NADA. Abrir el PR al final, con todo listo y probado en local, porque cada push con el
+# PR abierto vuelve a correr todo.
 # 🔗 guarnold-hub/base-proyectos/docs/guides/ci-minutos.md
 on:
-  pull_request:
-    branches: [main]
-    paths-ignore: ['**/*.md', 'docs/**']
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit a probar (el final del PR, con `main` integrado y la versión subida).
+        type: string
+        required: true
 
 # El token por defecto viene con permisos de ESCRITURA en muchos repos. Declararlo de solo
 # lectura a nivel workflow acota el daño si una action comprometida corre acá: ⊥ puede pushear,
@@ -14,21 +19,23 @@ on:
 permissions:
   contents: read
 
-# Un PR/push nuevo cancela la corrida previa del mismo ref: ⊥ se acumulan colas de CI.
+# Llamado desde el PR, el grupo es único: ahí manda la `concurrency` de `update-metadata.yml`, y `github.workflow`
+# sería el nombre de ESE workflow ∴ se cancelarían entre sí.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: tests-${{ inputs.ref && github.run_id || github.ref }}
   cancel-in-progress: true
 
 jobs:
   test:
     name: Lint, tests, build y dependencias
-    # Dependabot ⊥ gasta minutos: sus PRs se usan de base, ⊥ se mergean tal cual.
-    if: github.actor != 'dependabot[bot]'
-    runs-on: ubuntu-latest
+    # ⊥ ponerle un `if` a un job de acá: salteado contaría como aprobado. Quién los corre lo decide el que llama.
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

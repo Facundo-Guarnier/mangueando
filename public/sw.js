@@ -53,6 +53,19 @@ const CORE_ASSETS = [
 const REFERENCIA_A_CHUNK = /assets\/[A-Za-z0-9_.-]+\.(?:js|css)/g
 
 /**
+ * Si la respuesta se puede guardar: un 200 limpio, y del tipo que se pidió.
+ *
+ * `public/_redirects` manda todo lo que no existe a `index.html` con un 200. Un archivo de una versión anterior, que ya
+ * no está publicado, vuelve entonces como HTML: guardarlo encima del JS bueno dejaba la app en blanco sin conexión.
+ * Al revés pasa lo mismo: abrir un ícono en una pestaña es una navegación, y no tiene que reemplazar a la app guardada.
+ */
+function sePuedeGuardar(respuesta, esNavegacion) {
+  if (!respuesta.ok || respuesta.status !== 200) return false
+  const esHtml = (respuesta.headers.get('Content-Type') || '').toLowerCase().includes('text/html')
+  return esHtml === esNavegacion
+}
+
+/**
  * Cachea el shell Y **los archivos que el shell pide**.
  *
  * Sin esto el offline no funcionaba hasta la TERCERA visita, y nada lo decia. Medido con
@@ -85,7 +98,7 @@ async function precargarShell(cache) {
       try {
         const r = await fetch(ruta)
         // Misma regla que el camino de `fetch`: solo un 200 limpio entra al cache.
-        if (!r.ok || r.status !== 200) return
+        if (!sePuedeGuardar(r, false)) return
         const copia = r.clone()
         await cache.put(ruta, r)
         if (ruta.endsWith('.js')) {
@@ -107,7 +120,7 @@ async function precargarShell(cache) {
       .map(async (ruta) => {
         try {
           const r = await fetch(ruta)
-          if (r.ok && r.status === 200) await cache.put(ruta, r)
+          if (sePuedeGuardar(r, false)) await cache.put(ruta, r)
         } catch {
           // Igual que arriba: un chunk que no baja no tumba el install.
         }
@@ -182,7 +195,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((respuesta) => {
-          if (respuesta.ok && respuesta.status === 200) {
+          if (sePuedeGuardar(respuesta, true)) {
             const copia = respuesta.clone()
             caches
               .open(CACHE_NAME)
@@ -222,7 +235,7 @@ self.addEventListener('fetch', (event) => {
           //    borre los datos del sitio;
           //  - `cache.put` con un 206 TIRA, y sin duenio: una promesa rechazada por cada request
           //    con `Range`, que es lo que hace cualquier <video> o <audio>.
-          if (networkResponse.ok && networkResponse.status === 200) {
+          if (sePuedeGuardar(networkResponse, false)) {
             const clone = networkResponse.clone()
             caches
               .open(CACHE_NAME)

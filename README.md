@@ -1,8 +1,20 @@
-# mangueando
+<img src="public/icono.svg" alt="" width="72" />
+
+# Mangueando
 
 App para decidir qué hacer con tu plata en Argentina: si conviene pagar en cuotas o en efectivo, y cuánto rinde cada alternativa de inversión.
 
 > **Estado: primera versión funcionando en local.** Todavía no está publicada.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/cuotas-oscuro.webp" />
+  <img src="docs/img/cuotas-claro.webp" alt="Cuota o efectivo: los datos de la compra a la izquierda y qué conviene a la derecha" />
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/simulador-oscuro.webp" />
+  <img src="docs/img/simulador-claro.webp" alt="Simulador: cuánto queda en cada alternativa y su evolución en un gráfico" />
+</picture>
 
 ## Funcionalidades
 
@@ -38,11 +50,13 @@ npm run ladle      # catálogo de componentes, http://localhost:61003
 ## Estructura
 
 ```
-docs/         teoría, fórmulas y diseño
+docs/         teoría, fórmulas, diseño y capturas
 plans/        qué se va a construir y por qué
 referencia/   el simulador original, de solo lectura
+public/       íconos, service worker y redirecciones
 src/          la app
 tests/        pruebas
+tools/        verificadores y piezas de la plantilla
 ```
 
 ## Docs

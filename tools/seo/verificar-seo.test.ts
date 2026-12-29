@@ -86,6 +86,10 @@ describe('sitio público (sin noindex)', () => {
   it('un metadato comentado tampoco cuenta como puesto', () => {
     expect(verificar(`${TITULO}<!-- ${PUBLICOS} -->`).codigo).toBe(1)
   })
+
+  it('un comentario que se arma al sacar otro tampoco cuenta', () => {
+    expect(verificar(`${TITULO}<!-<!-- x -->- ${PUBLICOS} -->`).codigo).toBe(1)
+  })
 })
 
 describe('app que declara que ⊥ es pública (noindex)', () => {
@@ -113,6 +117,12 @@ describe('app que declara que ⊥ es pública (noindex)', () => {
   ])('lo que está puesto se controla igual: %s', (_, extra, esperado) => {
     const r = verificar(TITULO + NOINDEX + extra)
     expect(r.salida).toMatch(esperado)
+    expect(r.codigo).toBe(1)
+  })
+
+  it('un <title> que quedó con el relleno de la plantilla es un problema', () => {
+    const r = verificar('<title>[FILL PER PROJECT: Nombre visible de la app]</title>' + NOINDEX)
+    expect(r.salida).toMatch(/RELLENO {2}"\[FILL PER PROJECT"/)
     expect(r.codigo).toBe(1)
   })
 

@@ -37,26 +37,26 @@ is ⊥ redundant with what is installed.
 Same shape in an Edge Function: a field of the request body reaching a `fetch()` URL (SSRF) or a
 string-concatenated query. ⚠️ but read §4 on Deno before assuming coverage there.
 
-## 2. Report mode, and the criterion to harden it
+## 2. What blocks the merge
 
-It starts **⊥ failing the build**, on purpose: *a gate that screams on day one gets disabled on
-day two*. The workflow says, in a box, **the exact line to change**.
+On the PR to `main`, the last step of the job («Frenar si hay alertas nuevas high o critical») turns it
+red when the analysis of that commit holds a **security alert of severity `high` or `critical`** whose
+path (where it fires, related locations, data flow) touches a file the PR changes against `main`.
 
-But the real cost of hardening too early ⊥ that people turn it off — it's that **the first PR
-inherits the whole historical backlog**, none of it its author's. That is the measured
-`react-doctor` case: `--fail-on error` on a trigger that ⊥ fired in 3 months, holding 9 errors
-(🔗 `guarnold-hub/base-proyectos/docs/guides/code-review-automatizado.md §2b`).
+- **The old backlog ⊥ blocks**: CodeQL usually analyzes only the PR's diff, and when it analyzes everything
+  (large PR) the changed-files filter leaves untouched files out. «It is already open on `dev`» ⊥ makes an
+  alert old: the weekly run sees what was introduced there days ago.
+- `medium`, `low` and non-security findings only inform.
+- **Dismissed** alerts ⊥ block: dismiss with a written reason (§5) and re-run the failed jobs.
+- It fails closed: API error, missing analysis or odd response = red.
+- On `schedule` the step ⊥ runs: it only publishes.
+- ⚠️ A diff-only analysis can miss a new flow whose source and sink are both outside the diff (e.g. a
+  removed sanitizer in the middle). The weekly run on the default branch is what shows it.
+- It works only where the job is wired into «Listo para main»: `update-metadata.yml` calls `codeql.yml` and
+  `resultado` needs it. Copying `codeql.yml` alone ⊥ runs on PRs.
 
-**The criterion, and it is countable — ⊥ "when we're ready":**
-
-1. The mutant of §3 was run and **seen going red**. ⊥ negotiable, ⊥ first.
-2. **Open alerts of severity `error` = 0**, and each one that got there was closed by a **fix or a
-   dismissal with a written reason** — ⊥ by a bulk dismiss (§5).
-3. **≥ 4 consecutive weekly runs** with no new `error` alert. Four, because that is what proves the
-   number is the repo's real state and ⊥ the tail of the cleanup week.
-4. Only then: flip the line, and only for `error`. `warning` stays in report mode.
-
-Reaching 1-3 makes the flip cheap. Skipping to 4 is how the piece dies.
+⊥ a ruleset of «code scanning results»: the final commit of the PR is pushed by the bot and gets no analysis
+of its own, so that rule would wait forever.
 
 ## 3. 🔴 The mutant — the piece is ⊥ installed until this went red
 
@@ -83,9 +83,9 @@ export function MutanteCodeQL() {
 git checkout -b mutante/codeql
 # create the file above
 git commit -am "mutante: XSS deliberado, borrar" && git push -u origin mutante/codeql
-gh pr create --base dev --title "MUTANTE — no mergear" --body "verificacion de codeql"
+gh pr create --base main --title "MUTANTE — no mergear" --body "verificacion de codeql"
 gh run watch                       # ~3-6 min
-gh pr checks                       # the CodeQL job ! be green: report mode
+gh pr checks                       # the CodeQL job ! be RED and «Listo para main» too. Close the PR after
 ```
 
 **What ! appear** — in the repo's **Security → Code scanning** tab, a new alert of the
@@ -95,7 +95,7 @@ alert itself), with the **path** drawn from `params.get('nota')` to the
 it says *this value reaches it*.
 
 **If ⊥ it appears, the piece is ⊥ installed even though the workflow says green.** In order:
-did the job run at all (`gh run list --workflow=codeql.yml`) · did it die at upload
+did the job run at all (`gh run list --workflow=update-metadata.yml`) · did it die at upload
 (`security-events: write` missing) · is Code scanning enabled for the repo · does the file live
 under a path the analysis excludes.
 
@@ -119,18 +119,20 @@ The run ! go **red at the upload step**. If it stays green, something is scannin
 
 **And the cost, in full.** Code scanning is **free only on public repos**. On a private repo every
 run bills against the account's Actions minutes at the private multiplier. Rough order for a SPA
-of this size: **~4 min/run × (pushes to an open PR to `main` + 1 weekly)**. A quiet repo costs ~16 min/month for
+of this size: **~4 min/run × (pushes to an open PR to `main` + 1 weekly)**. In a private repo without
+Code Security the upload fails: the template skips the analysis there, with a notice. A quiet repo costs ~16 min/month for
 the schedule alone.
 
 ∴ **on the 7 client repos this is a budget line, ⊥ a checkbox**, and it decides whether the piece
 can be installed there at all. Cheapest honest reduction if the answer is "⊥ affordable": keep the
-`schedule` and drop the `pull_request` trigger — you lose immediacy, ⊥ coverage. Dropping the
+`schedule` and drop the `codeql` job from `update-metadata.yml` (and from `needs`) — you lose immediacy and the
+merge gate, ⊥ coverage. Dropping the
 `schedule` instead saves less and costs more: it is what freezes the verdict on a quiet repo.
 
 ## 5. What to do with an alert — and how a SAST dies
 
-They live in **Security → Code scanning**, ⊥ in the PR checks (that's what report mode means: the
-check is green and the finding is in the tab). On a PR they also show as an annotation on the diff.
+They live in **Security → Code scanning**. On a PR, the new `high`/`critical` ones are listed with their
+link in the log of the job that went red (§2); the rest only show in the tab and as annotations on the diff.
 
 A real one: fix it. A false positive: **Dismiss** on that one alert, choosing a reason
 (*False positive* / *Used in tests* / *Won't fix*) and **writing why**, next to it.
