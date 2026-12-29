@@ -1,5 +1,5 @@
 import type { Plugin } from 'vite'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 /**
@@ -44,14 +44,17 @@ export function inyectarVersionEnSW(version: string, outDir = 'dist'): Plugin {
     closeBundle() {
       const destino = resolve(process.cwd(), outDir, 'sw.js')
 
-      if (!existsSync(destino)) {
+      let codigo: string
+      try {
+        codigo = readFileSync(destino, 'utf8')
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
         throw new Error(
           `[version-sw] ⊥ existe ${destino}. El service worker ! vivir en \`public/sw.js\` para ` +
             `que el build lo copie. Sin él la app se despacha sin PWA y nada más lo avisa.`
         )
       }
 
-      const codigo = readFileSync(destino, 'utf8')
       if (!codigo.includes(MARCA_VERSION)) {
         throw new Error(
           `[version-sw] \`sw.js\` ⊥ contiene la marca ${MARCA_VERSION}. Sin versión adentro, el ` +

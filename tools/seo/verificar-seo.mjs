@@ -56,7 +56,16 @@ const html = readFileSync(archivo, 'utf8')
  * `noindex` es la diferencia entre exigir y ⊥: un comentario que lo explica seguiria aflojando el
  * chequeo despues de sacar la etiqueta. El relleno (§4) si se busca en el archivo entero.
  */
-const sinComentarios = html.replace(/<!--[\s\S]*?-->/g, '')
+const quitarComentarios = (texto) => {
+  // Hasta que no cambie: con una sola pasada, `<!-<!-- x -->- y -->` deja otro comentario armado.
+  let antes
+  do {
+    antes = texto
+    texto = texto.replace(/<!--[\s\S]*?-->/g, '')
+  } while (texto !== antes)
+  return texto
+}
+const sinComentarios = quitarComentarios(html)
 
 /**
  * ⚠️ El atributo puede estar en OTRA linea que el `content`: Prettier parte los `<meta>` largos.
@@ -173,6 +182,7 @@ const RELLENO = [
   /\+1-555-\d{4}/,
   /\bexample\.(com|org)\b/i,
   /\[COMPLETAR/i,
+  /\[FILL PER PROJECT/i,
   /lorem ipsum/i,
   /tu-dominio|your-domain/i,
 ]
