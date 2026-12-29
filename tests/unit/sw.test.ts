@@ -107,6 +107,9 @@ async function instalar(manejadores: Manejadores) {
   await Promise.all(pendientes)
 }
 
+const respuestaHtml = (html: string) =>
+  new Response(html, { status: 200, headers: { 'Content-Type': 'text/html; charset=UTF-8' } })
+
 function assetDelOrigen(ruta = '/assets/app-abc123.js') {
   return new Request(`${ORIGEN}${ruta}`)
 }
@@ -255,7 +258,7 @@ describe('service worker', () => {
   it('la navegación refresca la copia offline del shell', async () => {
     // El `CACHE_NAME` ⊥ cambia nunca ∴ si el camino de navegación ⊥ reescribe `/index.html`,
     // la versión que se sirve sin red queda congelada en la del PRIMER install para siempre.
-    const red = vi.fn(async () => new Response('<html>build nueva</html>', { status: 200 }))
+    const red = vi.fn(async () => respuestaHtml('<html>build nueva</html>'))
     const { manejadores, cache } = cargarSW(red as unknown as typeof fetch)
 
     // El constructor de `Request` prohíbe `mode: 'navigate'` (solo lo crea el navegador) ∴ se
@@ -271,6 +274,53 @@ describe('service worker', () => {
     expect(await cache.guardado.get(`${ORIGEN}/index.html`)?.text()).toBe(
       '<html>build nueva</html>'
     )
+  })
+
+  it('un archivo que ya no está publicado no pisa al bueno: el sitio contesta 200 con el HTML', async () => {
+    const red = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('js bueno', { status: 200 }))
+      .mockResolvedValueOnce(respuestaHtml('<html>la app</html>'))
+      .mockRejectedValueOnce(new Error('sin red'))
+    const { manejadores } = cargarSW(red as unknown as typeof fetch)
+
+    await pedir(manejadores, assetDelOrigen())
+    await pedir(manejadores, assetDelOrigen())
+    await new Promise((r) => setTimeout(r, 10))
+    const sinRed = await pedir(manejadores, assetDelOrigen())
+
+    expect(await sinRed?.text()).toBe('js bueno')
+  })
+
+  it('el install no guarda como JS el HTML de un archivo que falta', async () => {
+    const red = vi.fn(async (url: string) =>
+      String(url).includes('index.html') || url === '/'
+        ? respuestaHtml('<html><script src="/assets/viejo-1.js"></script></html>')
+        : String(url).includes('viejo')
+          ? respuestaHtml('<html>la app</html>')
+          : new Response('contenido', { status: 200 })
+    )
+    const { manejadores, cache } = cargarSW(red as unknown as typeof fetch)
+
+    await instalar(manejadores)
+
+    expect([...cache.guardado.keys()]).not.toContain(`${ORIGEN}/assets/viejo-1.js`)
+  })
+
+  it('abrir una imagen en una pestaña no reemplaza a la app guardada', async () => {
+    const red = vi.fn(
+      async () => new Response('png', { status: 200, headers: { 'Content-Type': 'image/png' } })
+    )
+    const { manejadores, cache } = cargarSW(red as unknown as typeof fetch)
+
+    await pedir(manejadores, {
+      url: `${ORIGEN}/icono-192.png`,
+      method: 'GET',
+      mode: 'navigate',
+    } as unknown as Request)
+    await new Promise((r) => setTimeout(r, 10))
+
+    expect(cache.guardado.has(`${ORIGEN}/index.html`)).toBe(false)
   })
 
   it('sirve lo cacheado cuando la red falla', async () => {
