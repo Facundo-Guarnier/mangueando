@@ -42,10 +42,14 @@ const REDACCIONES: Array<{ patron: RegExp; con: string }> = [
   // La primera versión solo cubría `_` ∴ una clave de LLM dentro de un mensaje de error salía
   // LIMPIA. Lo encontró el test, ⊥ la revisión.
   { patron: /\b(sbp|sk|pk|ghp|gho|rk)[_-][A-Za-z0-9-]{16,}\b/g, con: '[TOKEN]' },
-  { patron: /Bearer\s+[A-Za-z0-9._-]{16,}/gi, con: 'Bearer [TOKEN]' },
-  // Mails
-  { patron: /[\w.+-]+@[\w-]+\.[\w.]{2,}/g, con: '[EMAIL]' },
+  { patron: /Bearer\s+[A-Z0-9._-]{16,}/gi, con: 'Bearer [TOKEN]' },
 ]
+
+/**
+ * Un mail, o una palabra cualquiera. El dominio es opcional a propósito: así cada palabra se recorre una
+ * sola vez. Exigirlo hacía reintentar desde cada letra, y un mensaje largo sin espacios trababa la pestaña.
+ */
+const PALABRA_O_MAIL = /[\w.+-]+(?:@[\w-]+\.[\w.]{2,})?/g
 
 /** Aplica las redacciones. Exportada para poder testearla sola. */
 export function redactar(texto: string): string {
@@ -53,7 +57,7 @@ export function redactar(texto: string): string {
   for (const { patron, con } of REDACCIONES) {
     salida = salida.replace(patron, con)
   }
-  return salida
+  return salida.replace(PALABRA_O_MAIL, (hallado) => (hallado.includes('@') ? '[EMAIL]' : hallado))
 }
 
 /**
