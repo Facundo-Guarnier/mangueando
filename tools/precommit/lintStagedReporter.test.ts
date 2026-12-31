@@ -1,9 +1,28 @@
 // Fix: removed @ts-nocheck
+import { existsSync } from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
-import { extractEslintIssues, formatEslintSummary } from '../../../scripts/lint-staged-reporter.mjs'
+// La raíz se busca hacia arriba: este archivo vive en `tools/precommit/` en la plantilla y en
+// `tests/unit/scripts/` en el piloto, y tiene que ser idéntico en los dos lados. El reporter también
+// cambia de lugar: los repos nuevos lo tienen en `tools/precommit/` y los más viejos en `scripts/`.
+function raizDelRepo() {
+  let d = path.dirname(fileURLToPath(import.meta.url))
+  while (!existsSync(path.join(d, 'package.json'))) {
+    const arriba = path.resolve(d, '..')
+    if (arriba === d) throw new Error('⊥ encontré package.json')
+    d = arriba
+  }
+  return d
+}
+const REPORTER = ['tools/precommit', 'scripts']
+  .map((carpeta) => path.join(raizDelRepo(), carpeta, 'lint-staged-reporter.mjs'))
+  .find((ruta) => existsSync(ruta))
+if (!REPORTER) throw new Error('⊥ encontré lint-staged-reporter.mjs')
+
+const { extractEslintIssues, formatEslintSummary } = await import(pathToFileURL(REPORTER).href)
 
 const RELATIVE_TARGET = 'src/hooks/useProjectChat.ts'
 

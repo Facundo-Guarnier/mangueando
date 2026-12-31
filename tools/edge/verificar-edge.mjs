@@ -42,6 +42,10 @@ if (funciones.length === 0) {
   process.exit(1)
 }
 
+// Con el `package.json` a la vista, Deno busca los `npm:` de los imports en NUESTRO `node_modules`, donde
+// ⊥ están, y fallan todas antes de mirar un tipo. En el server ⊥ hay package.json.
+const ENTORNO = { ...process.env, DENO_NO_PACKAGE_JSON: '1' }
+
 const fallaron = []
 for (const fn of funciones) {
   process.stdout.write(`  · ${fn} … `)
@@ -56,14 +60,15 @@ for (const fn of funciones) {
     execFileSync('npx', ['--yes', 'deno@2', 'check', '--no-lock', fn], {
       stdio: ['ignore', 'ignore', 'pipe'],
       shell: process.platform === 'win32',
+      env: ENTORNO,
     })
     console.log('ok')
   } catch (e) {
     // ⚠️ ! sacar los codigos ANSI ANTES de contar. Sin esto, la salida real empieza con
-    // `[0m[1mTS2345` y el `^TS\d+` ⊥ matchea nunca: el script decia "✖ 0 error(es)" —
+    // `\x1b[0m\x1b[1mTS2345` y el `^TS\d+` ⊥ matchea nunca: el script decia "✖ 0 error(es)" —
     // fallaba bien por el exit code, y **mentia el numero**. Es la misma forma de falso verde
     // que un regex con un byte invisible adentro.
-    const salida = String(e.stderr ?? '').replace(/\[[0-9;]*m/g, '')
+    const salida = String(e.stderr ?? '').replace(/\x1b\[[0-9;]*m/g, '')
     const errores = (salida.match(/^TS\d+ \[ERROR\]/gm) ?? []).length
     console.log(`✖ ${errores} error(es)`)
     fallaron.push({ fn, errores, salida })

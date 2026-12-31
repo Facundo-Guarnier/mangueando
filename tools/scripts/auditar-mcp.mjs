@@ -25,7 +25,8 @@
  *   node tools/scripts/auditar-mcp.mjs
  *   node tools/scripts/auditar-mcp.mjs --json
  *
- * Sale con codigo 1 si hay tools de LECTURA expuestas y sin permitir.
+ * Sale con codigo 1 si hay tools de LECTURA expuestas que ⊥ estan ni en `allow` ni en `ask`. Las de `ask`
+ * piden confirmacion a proposito (`execute_sql` de produccion): se listan, ⊥ fallan.
  */
 
 import { spawn } from 'child_process'
@@ -160,7 +161,7 @@ if (!existsSync(setPath)) {
   console.error('✖ No hay .claude/settings.json. Corré esto desde la raíz del repo.')
   process.exit(1)
 }
-const allow = JSON.parse(readFileSync(setPath, 'utf8')).permissions?.allow ?? []
+const { allow = [], ask = [] } = JSON.parse(readFileSync(setPath, 'utf8')).permissions ?? {}
 // ! Los nombres de los servers se LEEN del .mcp.json, ⊥ se asumen. Hardcodear
 //   un nombre fijo hace que en un repo que los llame distinto TODA la allowlist se reporte como faltante: un informe
 //   lleno de falsos positivos, que es peor que no tener informe.
@@ -183,6 +184,7 @@ if (!servidores.length) {
 }
 
 const permitida = (srv, t) => allow.includes(`mcp__${srv}__${t}`)
+const conConfirmacion = (srv, t) => ask.includes(`mcp__${srv}__${t}`)
 
 const reporte = { grupos_apagados: GRUPOS_APAGADOS, servidores: {} }
 let faltanLecturas = 0
@@ -213,9 +215,14 @@ for (const s of servidores) {
     continue
   }
   const sinPermiso = tools.filter((t) => !permitida(s.nombre, t))
-  const lecturaSinPermiso = sinPermiso.filter((t) => !ESCRITURA.has(t))
+  const lecturaConConfirmacion = sinPermiso.filter(
+    (t) => !ESCRITURA.has(t) && conConfirmacion(s.nombre, t)
+  )
+  const lecturaSinPermiso = sinPermiso.filter(
+    (t) => !ESCRITURA.has(t) && !conConfirmacion(s.nombre, t)
+  )
   const escrituraSinPermiso = sinPermiso.filter((t) => ESCRITURA.has(t))
-  const permitidasQueNoExisten = allow
+  const permitidasQueNoExisten = [...allow, ...ask]
     .filter((a) => a.startsWith(`mcp__${s.nombre}__`))
     .map((a) => a.split('__').pop())
     .filter((t) => !tools.includes(t))
@@ -224,6 +231,7 @@ for (const s of servidores) {
   reporte.servidores[s.nombre] = {
     expone: tools.length,
     lectura_sin_permitir: lecturaSinPermiso,
+    lectura_con_confirmacion: lecturaConConfirmacion,
     escritura_sin_permitir: escrituraSinPermiso,
     permitidas_inexistentes: permitidasQueNoExisten,
   }
@@ -245,7 +253,12 @@ if (JSON_OUT) {
         `    ✖ LECTURA expuesta y SIN permitir (pide permiso cada vez → el agente busca el atajo):`
       )
       r.lectura_sin_permitir.forEach((t) => console.log(`        ${t}`))
-    } else console.log(`    ✓ toda la lectura expuesta está permitida`)
+    } else console.log(`    ✓ toda la lectura expuesta está en allow o en ask`)
+    if (r.lectura_con_confirmacion.length) {
+      console.log(
+        `    · lectura que pide confirmación a propósito (ask): ${r.lectura_con_confirmacion.join(', ')}`
+      )
+    }
     if (r.escritura_sin_permitir.length) {
       console.log(
         `    · escritura sin permitir (CORRECTO, debe pedir permiso): ${r.escritura_sin_permitir.join(', ')}`

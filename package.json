@@ -36,7 +36,7 @@
     "verificar:stories": "node tools/scripts/verificar-stories.mjs",
     "capturar:stories": "node tools/scripts/capturar-stories.mjs",
     "verificar:bundle": "node tools/scripts/verificar-bundle.mjs",
-    "verificar:edge": "node tools/scripts/verificar-edge.mjs",
+    "verificar:edge": "node tools/edge/verificar-edge.mjs",
     "verificar:seo": "node tools/seo/verificar-seo.mjs",
     "//  tools/headers/": "verificar-headers.mjs — lee public/_headers; falla ante placeholders",
     "verificar:headers": "node tools/headers/verificar-headers.mjs",

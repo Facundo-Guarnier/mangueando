@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -25,8 +25,18 @@ import { fileURLToPath } from 'node:url'
  * y se afirma sobre exactamente lo que va a ver el CI.
  */
 
-const aca = dirname(fileURLToPath(import.meta.url))
-const SCRIPT = resolve(aca, '../../../tools/scripts/verificar-docs.mjs')
+// La raíz se busca hacia arriba: este archivo vive en `tools/scripts/` en la plantilla y en
+// `tests/unit/scripts/` en el piloto, y tiene que ser idéntico en los dos lados.
+function raizDelRepo() {
+  let d = dirname(fileURLToPath(import.meta.url))
+  while (!existsSync(join(d, 'package.json'))) {
+    const arriba = resolve(d, '..')
+    if (arriba === d) throw new Error('⊥ encontré package.json')
+    d = arriba
+  }
+  return d
+}
+const SCRIPT = join(raizDelRepo(), 'tools/scripts/verificar-docs.mjs')
 
 const temporales: string[] = []
 
