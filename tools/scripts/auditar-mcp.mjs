@@ -26,7 +26,7 @@
  *   node tools/scripts/auditar-mcp.mjs --json
  *
  * Sale con codigo 1 si hay tools de LECTURA expuestas que ⊥ estan ni en `allow` ni en `ask`. Las de `ask`
- * piden confirmacion a proposito (`execute_sql` de produccion): se listan, ⊥ fallan.
+ * piden confirmacion a proposito: se listan, ⊥ fallan.
  */
 
 import { spawn } from 'child_process'
