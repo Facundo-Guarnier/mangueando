@@ -127,6 +127,14 @@ function aWarning(reglas) {
 }
 
 /**
+ * `react-hooks/set-state-in-render` mira lo mismo que `sonarjs/no-hook-setter-in-body`, pero llega con
+ * eslint-plugin-react-hooks 7. Se pregunta al plugin instalado: con la 5 la de sonarjs es la única que lo mira.
+ */
+const REACT_HOOKS_MIRA_EL_RENDER = !['off', 0, undefined].includes(
+  [reactHooks.configs.recommended.rules['react-hooks/set-state-in-render']].flat()[0]
+)
+
+/**
  * Las reglas de SonarQube para JS/TS, corriendo en el lint: gratis, sin tope de líneas, en la PC antes del
  * commit y en el PR a `main`. Reemplazan al análisis de SonarCloud, cuyo plan gratis admite 50 mil líneas
  * privadas en toda la cuenta.
@@ -151,6 +159,10 @@ const SONAR_APAGADAS = [
   'todo-tag',
   // Marca las listas de redes privadas que se usan justamente para bloquearlas.
   'no-hardcoded-ip',
+  // Se cae (4.2.3, la última publicada): con `const [x] = useState(() => { const [a, b] = … })`, o sea un
+  // `useState` sin sus dos nombres y otro par desarmado adentro, tira un TypeError y ese archivo queda sin
+  // lintear. Se apaga SOLO donde react-hooks ya lo mira. Volver a encenderla cuando sonarjs lo arregle.
+  ...(REACT_HOOKS_MIRA_EL_RENDER ? ['no-hook-setter-in-body'] : []),
 ]
 
 const reglasSonar = {

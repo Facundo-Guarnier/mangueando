@@ -36,10 +36,11 @@ describe('redactar', () => {
     expect(redactar(`falló con ${jwt}`)).toBe('falló con [JWT]')
   })
 
+  // Partidos a propósito: Netlify busca secretos en el repo y frena el build si los ve enteros.
   it.each([
-    ['sbp_1234567890abcdef1234', '[TOKEN]'],
-    ['sk-abcdefghijklmnop12345', '[TOKEN]'],
-    ['ghp_ABCDEFGHIJKLMNOP1234', '[TOKEN]'],
+    ['sbp_' + '1234567890abcdef1234', '[TOKEN]'],
+    ['sk-' + 'abcdefghijklmnop12345', '[TOKEN]'],
+    ['ghp_' + 'ABCDEFGHIJKLMNOP1234', '[TOKEN]'],
   ])('tapa el token %s', (token, esperado) => {
     expect(redactar(`clave ${token} inválida`)).toBe(`clave ${esperado} inválida`)
   })
@@ -70,7 +71,7 @@ describe('reportarError', () => {
 
   it('redacta también el stack', () => {
     const error = new Error('x')
-    error.stack = 'Error: x\n  at foo (sbp_1234567890abcdef1234)'
+    error.stack = 'Error: x\n  at foo (sbp_' + '1234567890abcdef1234)'
 
     reportarError(error)
 
@@ -88,7 +89,7 @@ describe('reportarError', () => {
   })
 
   it('redacta los extras del contexto', () => {
-    reportarError(new Error('x'), { extra: { detalle: 'token sbp_1234567890abcdef1234' } })
+    reportarError(new Error('x'), { extra: { detalle: 'token sbp_' + '1234567890abcdef1234' } })
 
     const [, ctx] = fake.reportar.mock.calls[0]
     expect(ctx.extra.detalle).toBe('token [TOKEN]')
@@ -120,5 +121,18 @@ describe('reportarError', () => {
 
     // Un reporter que rompe convierte un error manejado en uno que ⊥ lo está.
     expect(() => reportarError(new Error('x'))).not.toThrow()
+  })
+})
+
+describe('redactar con textos largos', () => {
+  it('no se cuelga con una palabra de 200 mil letras', () => {
+    const inicio = performance.now()
+    expect(redactar('a'.repeat(200_000))).toHaveLength(200_000)
+    // Antes tardaba más de un minuto; holgado para una PC cargada.
+    expect(performance.now() - inicio).toBeLessThan(5_000)
+  })
+
+  it('dos mails pegados por un signo se borran los dos', () => {
+    expect(redactar('ana@mail.com+beto@mail.com')).toBe('[EMAIL][EMAIL]')
   })
 })

@@ -117,9 +117,9 @@ and was decoration. Only the mutant showed it.
 
 | Archivo | Copiar a | Qué hace |
 |---|---|---|
-| `verificar-edge.mjs` | `tools/scripts/` | `deno check` sobre cada `supabase/functions/*/index.ts` |
+| `verificar-edge.mjs` | `tools/edge/` | `deno check` sobre cada `supabase/functions/*/index.ts` |
 
-`npm run verificar:edge` → `node tools/scripts/verificar-edge.mjs`.
+`npm run verificar:edge` → `node tools/edge/verificar-edge.mjs`.
 
 ## El bloqueo que ⊥ era un bloqueo
 

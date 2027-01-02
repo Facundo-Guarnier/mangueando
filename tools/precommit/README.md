@@ -12,7 +12,7 @@ node tools/precommit/run-lint-staged.mjs
 | `run-lint-staged.mjs` | The orchestrator. Stops at the first failure | Stays in `tools/precommit/` (the hook runs it there) |
 | `lint-staged-reporter.mjs` | Collapses ESLint output into one line per issue — the raw output is unreadable inside a hook | `scripts/` |
 | `lint-staged-reporter.d.mts` | Types for the reporter (it's `.mjs`, consumed from TS tests) | `scripts/` |
-| `lintStagedReporter.test.ts` | Its test. Imports `../../../scripts/lint-staged-reporter.mjs`, which only resolves from `tests/unit/scripts/` | `tests/unit/scripts/` (copy it; ⊥ run it in place) |
+| `lintStagedReporter.test.ts` | Its test. Finds the reporter in `tools/precommit/` or in `scripts/` (older repos) | Stays in `tools/precommit/`: `npm test` runs it |
 
 ## The order is the design, ⊥ a preference
 

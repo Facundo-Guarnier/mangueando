@@ -12,7 +12,7 @@ Loose scripts w/ no runtime of their own. Test harnesses → `tools/testing/`, b
 | `verificar-docs.mjs` | Checks the docs ⊥ lie: broken relative links, guides missing from their index, index rows pointing at deleted files, and **folders missing from `tools/README.md`** (both directions). `--json` for agents. Exit 1 = something broken. **Goes in CI, ⊥ pre-commit** — a broken link costs nothing to fix later, unlike a secret. |
 | `verificar-bundle.mjs` | Falla si el **arranque** engorda o si vuelve una librería pesada al primer chunk. Corre después de `npm run build`. |
 | `alcance-lint.test.ts` | Keeps the lint scope **positive**: fails naming any folder with code that's neither in the `lint` script nor in the config's `ignores`. Copy to `tests/unit/scripts/`. |
-| `verificar-docs.test.ts` | Black-box tests for the one above. Copy to `tests/unit/scripts/` — or wherever the repo keeps tests, **3 folders below the root**: it finds the script as `../../../tools/scripts/` (installed in `tools/scripts/` itself it points OUTSIDE the repo and fails 22 of 24). **Copy it** — it's the guard's guard: the verifier is what keeps every other doc honest, and a silently broken verifier reports green forever. |
+| `verificar-docs.test.ts` | Black-box tests for `verificar-docs.mjs`. Runs from here with `npm test`; an older repo copies it to `tests/unit/scripts/` (it finds the root by looking for `package.json`). **Keep it** — it's the guard's guard: the verifier is what keeps every other doc honest, and a silently broken verifier reports green forever. |
 
 ## `verificar-bundle.mjs` — measure the boot set, ⊥ the entry file
 
@@ -121,7 +121,21 @@ qué**: un umbral movido sin explicación es un chequeo apagado con otro nombre.
 npm run verificar:lockfile
 ```
 
-Falla si un `resolved` ⊥ apunta a `registry.npmjs.org` (**dependency confusion**) o si falta
+Falla si el lockfile ⊥ está al día con los `package.json` del repo, o si una dependencia bloqueada falta o
+⊥ cumple el rango que pide quien la usa. Cada `override` se aplica solo en la rama donde vale, y los
+workspaces se comparan con su propio `package.json`. Los rangos se resuelven sin `semver` (⊥ está
+garantizado) y un repo entero tarda menos de 2 s; `npm ls --package-lock-only --all` tarda entre 13 y 60 s y da rojo en
+repos que instalan bien. Con `legacy-peer-deps=true` en `.npmrc` los peers ⊥ se miran. Su test:
+`verificar-lockfile.test.ts`.
+
+**⊥ es lo mismo que `npm ci`: es más estricto.** Da rojo con lockfiles que `npm ci` instala: un rango editado en
+`package.json` que lo bloqueado todavía cumple (el próximo `npm install` reescribiría el lockfile), una versión
+fuera de rango en un binario opcional de otro sistema operativo, un origen que ⊥ es npm. Se arregla con
+`npm install`; un `override` nuevo en un repo con workspaces pide borrar el lockfile y generarlo de nuevo.
+Al revés, un peer fuera de rango en un paquete indirecto se **lista** sin fallar, porque npm casi siempre avisa e
+instala: si `npm ci` falla y esto da verde, mirar primero esa lista. El detalle está en la cabecera del script.
+
+Falla también si un `resolved` ⊥ apunta a `registry.npmjs.org` (**dependency confusion**) o si falta
 `integrity` (⊥ hay forma de saber si el tarball es el mismo mañana). Rechaza `lockfileVersion 1` en
 vez de escanearlo a medias, y saltea entradas `link: true` de workspace (⊥ hay tarball que
 verificar).
